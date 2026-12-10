@@ -62,17 +62,35 @@ function compare(){var m=$('draftMonth').value,r=store.read(m)||{},p=store.read(
  $('insuranceFoot').innerHTML='<tr><th>합계</th><th>'+(b?fmt(total(b)):'미저장')+'</th><th>'+(a?fmt(total(a)):'미저장')+'</th><th>'+(a?change(total(a),b?total(b):null):'—')+'</th><th>'+(a?rate(total(a),b?total(b):null):'—')+'</th></tr>';}
 function canOutput(){var r=store.read($('draftMonth').value);if(!validInsurance(r)){alert('확정 보험료가 없는 달은 출력할 수 없습니다.');return false;}if(!salesParsed){alert('경영기획팀 매출을 먼저 자동 인식해 주세요.');return false;}return true;}
 function preview(){var m=$('draftMonth').value,r=store.read(m)||{},p=store.read(prev(m))||{},d=draftValues(),a=validInsurance(r)?r.insurance.amounts:null,b=validInsurance(p)?p.insurance.amounts:null;
- var sTotal=brands.reduce(function(s,t){return s+d.sales[t[0]];},0),cTotal=brands.reduce(function(s,t){return s+d.costs[t[0]];},0),it=a?total(a):0;
- var html='<div id="exportReport"><h3>'+esc(m)+' 4대 사회보험료 청구내역</h3><table class="report-table"><thead><tr><th>구분</th><th>전월 고지액</th><th>당월 고지액</th><th>증감액</th></tr></thead><tbody>';
- ins.forEach(function(i){html+='<tr><th>'+labels[i]+'</th><td>'+(b?fmt(b[i]):'—')+'</td><td>'+(a?fmt(a[i]):'미확정')+'</td><td>'+(a?change(num(a[i]),b?num(b[i]):null):'—')+'</td></tr>';});
- html+='</tbody><tfoot><tr><th>합계</th><th>'+(b?fmt(total(b)):'—')+'</th><th>'+(a?fmt(it):'미확정')+'</th><th>'+(a?change(it,b?total(b):null):'—')+'</th></tr></tfoot></table>';
- html+='<h4>매출액 / 인건비</h4><table class="report-table"><thead><tr><th>구분</th><th>매출액</th><th>인건비</th></tr></thead><tbody>';
- brands.forEach(function(t){html+='<tr><th>'+esc(t[1])+'</th><td>'+fmt(d.sales[t[0]])+'</td><td>'+fmt(d.costs[t[0]])+'</td></tr>';});
- html+='</tbody><tfoot><tr><th>합계</th><th>'+fmt(sTotal)+'</th><th>'+fmt(cTotal)+'</th></tr></tfoot></table>';
- html+='<p>매출액 대비 보험료: '+(a&&sTotal?(it/sTotal*100).toFixed(2)+'%':'—')+' / 인건비 대비 보험료: '+(a&&cTotal?(it/cTotal*100).toFixed(2)+'%':'—')+'</p>';
- var hasNotes=ins.some(function(i){return d.notes[i].trim();});if(hasNotes||d.overall.trim()){html+='<h4>검토 내용</h4>';ins.forEach(function(i){if(d.notes[i].trim())html+='<p><b>'+labels[i]+'</b>: '+esc(d.notes[i]).replace(/\n/g,'<br>')+'</p>';});if(d.overall.trim())html+='<p>'+esc(d.overall).replace(/\n/g,'<br>')+'</p>';}
+ var prior=p.draft||{},oldSales=prior.sales||{},oldCosts=prior.costs||{};
+ var currentSales=brands.reduce(function(s,t){return s+num(d.sales[t[0]]);},0),currentCosts=brands.reduce(function(s,t){return s+num(d.costs[t[0]]);},0);
+ var previousSales=brands.every(function(t){return Object.prototype.hasOwnProperty.call(oldSales,t[0]);})?brands.reduce(function(s,t){return s+num(oldSales[t[0]]);},0):null;
+ var previousCosts=brands.every(function(t){return Object.prototype.hasOwnProperty.call(oldCosts,t[0]);})?brands.reduce(function(s,t){return s+num(oldCosts[t[0]]);},0):null;
+ var it=a?total(a):null,oldIt=b?total(b):null,oldMonth=prev(m);
+ function amount(v){return v===null?'—':fmt(v);}
+ function diff(v,o){return v===null||o===null?'—':change(v,o);}
+ function pct(v,o){return v===null||o===null||o===0?'—':(v/o*100).toFixed(2)+'%';}
+ function line(name,oldValue,newValue,strong){return '<tr'+(strong?' class="report-total"':'')+'><th scope="row">'+esc(name)+'</th><td style="text-align:right">'+amount(oldValue)+'</td><td style="text-align:right">'+amount(newValue)+'</td><td style="text-align:right">'+diff(newValue,oldValue)+'</td></tr>';}
+ function subsection(title){return '<tr class="report-section"><th colspan="4" style="background:#e9ebee;text-align:left;font-weight:700;padding:8px 10px">'+esc(title)+'</th></tr>';}
+ var html='<div id="exportReport" style="color:#222;font-family:Malgun Gothic,Arial,sans-serif;font-size:12px"><h3 style="margin:0 0 12px;font-size:15px">'+esc(m.replace('-','년 '))+'월 4대 사회보험료 납부 기안</h3>';
+ html+='<table class="report-table" style="width:100%;border-collapse:collapse;table-layout:fixed"><thead><tr><th style="width:34%;background:#e9ebee;text-align:center">구분</th><th style="width:22%;background:#e9ebee;text-align:center">'+esc(oldMonth.replace('-','년 '))+'월</th><th style="width:22%;background:#e9ebee;text-align:center">'+esc(m.replace('-','년 '))+'월</th><th style="width:22%;background:#e9ebee;text-align:center">전월대비</th></tr></thead><tbody>';
+ html+=subsection('4대 사회보험료');
+ ins.forEach(function(i){html+=line(labels[i],b?num(b[i]):null,a?num(a[i]):null,false);});
+ html+=line('보험료 합계',oldIt,it,true);
+ html+=subsection('브랜드별 매출액');
+ brands.forEach(function(t){var key=t[0];html+=line(t[1],Object.prototype.hasOwnProperty.call(oldSales,key)?num(oldSales[key]):null,d.sales[key],false);});
+ html+=line('매출액 합계',previousSales,currentSales,true);
+ html+='<tr><th>매출액 대비 보험료 비율</th><td style="text-align:right">'+pct(oldIt,previousSales)+'</td><td style="text-align:right">'+pct(it,currentSales)+'</td><td style="text-align:right">—</td></tr>';
+ html+=subsection('브랜드별 인건비');
+ brands.forEach(function(t){var key=t[0];html+=line(t[1],Object.prototype.hasOwnProperty.call(oldCosts,key)?num(oldCosts[key]):null,d.costs[key],false);});
+ html+=line('인건비 합계',previousCosts,currentCosts,true);
+ html+='<tr><th>인건비 대비 보험료 비율</th><td style="text-align:right">'+pct(oldIt,previousCosts)+'</td><td style="text-align:right">'+pct(it,currentCosts)+'</td><td style="text-align:right">—</td></tr>';
+ html+='</tbody></table>';
+ var hasNotes=ins.some(function(i){return d.notes[i].trim();});if(hasNotes||d.overall.trim()){html+='<h4 style="margin:16px 0 6px">비고</h4>';ins.forEach(function(i){if(d.notes[i].trim())html+='<p><b>'+labels[i]+'</b>: '+esc(d.notes[i]).replace(/\\n/g,'<br>')+'</p>';});if(d.overall.trim())html+='<p>'+esc(d.overall).replace(/\\n/g,'<br>')+'</p>';}
  html+='<p class="hint">고지월: '+esc(m)+(r.insurance&&r.insurance.payDate?' · 납부일: '+esc(r.insurance.payDate):'')+' · 작성 전 최종 검증 필요</p></div>';
- $('draftPreview').innerHTML=html;$('financeFoot').innerHTML='<tr><th>합계</th><th>'+fmt(sTotal)+'</th><th>'+fmt(cTotal)+'</th></tr>';}
+ // 비율 행은 문자열이므로 전월대비를 산술 계산하지 않습니다.
+ $('draftPreview').innerHTML=html;$('financeFoot').innerHTML='<tr><th>합계</th><th>'+fmt(currentSales)+'</th><th>'+fmt(currentCosts)+'</th></tr>';}
+
 async function copyDraft(){if(!canOutput())return;saveFinance(false);var html=$('exportReport').outerHTML;var plain=$('exportReport').innerText;try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);}else{var range=document.createRange();range.selectNodeContents($('exportReport'));var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);if(!document.execCommand('copy'))throw Error('복사 실패');sel.removeAllRanges();}notify('draftStatus','기안 표 복사 완료');}catch(e){alert('복사에 실패했습니다. 미리보기 표를 직접 선택하여 복사해 주세요.');}}
 function archive(){var a=store.all().months;var keys=Object.keys(a).sort().reverse();$('archiveList').innerHTML=keys.length?'<table class="report-table"><thead><tr><th>고지월</th><th>보험료</th><th>기안</th><th>최종 수정</th></tr></thead><tbody>'+keys.map(function(k){var r=a[k];return '<tr><th>'+k+'</th><td>'+(validInsurance(r)?fmt(total(r.insurance.amounts))+'원':'미확정')+'</td><td>'+(r.draft?'입력 있음':'미입력')+'</td><td>'+esc((r.updatedAt||'').slice(0,10))+'</td></tr>';}).join('')+'</tbody></table>':'<p>저장된 기록이 없습니다.</p>';}
 function backup(){var data=JSON.stringify(store.all(),null,2);var url=URL.createObjectURL(new Blob([data],{type:'application/json'}));var a=document.createElement('a');a.href=url;a.download='4대보험_월별백업_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
