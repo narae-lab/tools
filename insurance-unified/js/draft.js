@@ -1,0 +1,81 @@
+window.InsDraft=(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var store=window.InsStore, getter=null, current='', salesParsed=false;
+var ins=['건강','연금','고용','산재'];
+var labels={건강:'건강보험',연금:'국민연금',고용:'고용보험',산재:'산재보험'};
+var brands=[['paul','폴바셋 (커피유통 포함)'],['il','일뽀르노'],['cj','크리스탈제이드']];
+function fmt(n){return Number(n||0).toLocaleString('ko-KR');}
+function num(v){return Number(String(v||'').replace(/[^\d-]/g,''))||0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function prev(m){var a=m.split('-').map(Number);return a[1]===1?(a[0]-1)+'-12':a[0]+'-'+String(a[1]-1).padStart(2,'0');}
+function validInsurance(r){return !!(r&&r.insurance&&r.insurance.status==='confirmed');}
+function total(a){return ins.reduce(function(s,k){return s+num(a&&a[k]);},0);}
+function change(cur,old){if(old===null)return '—';var dif=cur-old;return (dif>0?'+':'')+fmt(dif);}
+function rate(cur,old){if(old===null||!old)return '—';return ((cur-old)/old*100).toFixed(2)+'%';}
+function notify(id,s){$(id).textContent=s;}
+function view(v){['mail','draft','archive'].forEach(function(n){$(n+'View').hidden=n!==v;});document.querySelectorAll('[data-view]').forEach(function(b){b.classList.toggle('active',b.dataset.view===v);});if(v==='archive')archive();if(v==='draft')load(false);}
+function init(fn){getter=fn;document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){view(b.dataset.view);});});
+ $('saveInsuranceBtn').addEventListener('click',saveInsurance);
+ $('loadDraftBtn').addEventListener('click',function(){load(true);});$('draftMonth').addEventListener('change',function(){load(false);});
+ $('parseSalesBtn').addEventListener('click',parseSales);
+ $('salesPaste').addEventListener('input',function(){salesParsed=false;notify('salesStatus','매출 텍스트가 수정되었습니다. 다시 자동 인식해 주세요.');});
+ $('financeBody').addEventListener('input',function(e){if(e.target.matches('[data-cost]')){saveFinance(false);preview();}});
+ $('reviewFields').addEventListener('input',function(){saveFinance(false);preview();});
+ $('draftNote').addEventListener('input',function(){saveFinance(false);preview();});
+ $('saveDraftBtn').addEventListener('click',function(){saveFinance(true);});
+ $('copyDraftBtn').addEventListener('click',copyDraft);
+ $('printDraftBtn').addEventListener('click',function(){if(!canOutput())return;window.print();});
+ $('exportBackupBtn').addEventListener('click',backup);
+ $('importBackupInput').addEventListener('change',restore);
+ var d=new Date();$('draftMonth').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ load(false);
+}
+function onPdfLoaded(s){if(!s||!s.year||!s.month)return;current=s.year+'-'+String(s.month).padStart(2,'0');$('draftMonth').value=current;onAmountEdited();}
+function onAmountEdited(){var x=getter&&getter();if(!x)return;var rec=store.read(x.month);notify('saveState',rec&&validInsurance(rec)?'이 달 확정 저장 기록이 있습니다. 변경 후 다시 저장해야 기안에 반영됩니다.':'확정 저장 전');}
+function saveInsurance(){var a=getter&&getter();if(!a){alert('고지서 PDF를 먼저 올려주세요.');return;}
+ if(a.warnings.some(function(w){return w.indexOf('서로 다른 고지월')!==-1;})){alert('서로 다른 고지월이 섞여 있습니다. 같은 고지월 자료만 다시 올려주세요.');return;}
+ if(a.warnings.length&&!confirm('고지서 확인 경고가 '+a.warnings.length+'건 있습니다. 실제 금액과 고지월을 검토하셨나요?'))return;
+ var old=store.read(a.month);
+ if(old&&validInsurance(old)&&!confirm(a.month+' 확정 보험료가 이미 있습니다. 기존 기록을 덮어쓸까요?'))return;
+ if(!confirm(a.month+' 보험료 '+fmt(total(a.amounts))+'원을 확정 저장할까요?'))return;
+ try{store.put(a.month,{insurance:{status:'confirmed',amounts:a.amounts,parts:a.parts,payDate:a.payDate,submitDate:a.submitDate,confirmedAt:new Date().toISOString()}});notify('saveState',a.month+' 저장 완료');}catch(e){alert('저장 실패: '+e.message+'\n브라우저 저장 공간 또는 보안 설정을 확인하세요.');}
+}
+function salesObj(raw){var entries={};var matches=[];raw.split(/\r?\n/).forEach(function(line){var m=line.match(/(?:^|[-•\s])\s*(폴\s*바셋|커피\s*유통|일\s*뽀르노|크리스탈\s*제이드|싱하\s*식당\s*샤브|상하\s*샤브)\s*[:：]\s*([\d,]+)\s*(?:원)?/);if(m){var k=m[1].replace(/\s/g,'');(entries[k]||(entries[k]=[])).push(num(m[2]));matches.push(k);}});
+ var keys=['폴바셋','커피유통','일뽀르노','크리스탈제이드'];var problem=keys.filter(function(k){return !entries[k]||entries[k].length!==1;});
+ return {sales:{paul:(entries['폴바셋']||[0])[0]+(entries['커피유통']||[0])[0],il:(entries['일뽀르노']||[0])[0],cj:(entries['크리스탈제이드']||[0])[0]},valid:problem.length===0,problems:problem,ignored:(entries['싱하식당샤브']||[]).concat(entries['상하샤브']||[]).length};}
+function parseSales(){var s=salesObj($('salesPaste').value);if(!s.valid){salesParsed=false;notify('salesStatus','필수 항목 누락·중복: '+s.problems.join(', ')+' — 저장하지 않았습니다.');return;}
+ salesParsed=true;brands.forEach(function(b){var e=document.querySelector('[data-sales="'+b[0]+'"]');if(e)e.value=fmt(s.sales[b[0]]);});
+ notify('salesStatus','인식 완료 · 폴바셋에 커피유통 합산 · 싱하식당 샤브 제외');saveFinance(false);preview();}
+function draftValues(){var sales={},costs={},notes={};brands.forEach(function(b){sales[b[0]]=num(document.querySelector('[data-sales="'+b[0]+'"]').value);costs[b[0]]=num(document.querySelector('[data-cost="'+b[0]+'"]').value);});ins.forEach(function(i){notes[i]=$('note_'+i).value;});return {sales:sales,costs:costs,notes:notes,overall:$('draftNote').value,source:$('salesPaste').value,salesValidated:salesParsed};}
+function saveFinance(manual){var m=$('draftMonth').value;if(!store.validMonth(m))return;try{store.put(m,{draft:draftValues()});if(manual)notify('draftStatus',m+' 기안 입력자료 저장 완료');}catch(e){if(manual)alert('저장 실패: '+e.message);}}
+function load(showMessage){var m=$('draftMonth').value;if(!store.validMonth(m))return;current=m;var r=store.read(m)||{},dr=r.draft||{};salesParsed=!!dr.salesValidated;
+ $('salesPaste').value=dr.source||'';$('draftNote').value=dr.overall||'';
+ $('financeBody').innerHTML=brands.map(function(b){return '<tr><th>'+b[1]+'</th><td><input data-sales="'+b[0]+'" value="'+fmt((dr.sales||{})[b[0]])+'" readonly title="메일을 붙여넣은 뒤 자동 인식하세요"></td><td><input inputmode="numeric" data-cost="'+b[0]+'" value="'+fmt((dr.costs||{})[b[0]])+'"></td></tr>';}).join('');
+ $('reviewFields').innerHTML=ins.map(function(i){return '<label class="field-block">'+labels[i]+' 증감 사유<textarea rows="2" id="note_'+i+'">'+esc((dr.notes||{})[i]||'')+'</textarea></label>';}).join('');
+ $('financeBody').querySelectorAll('[data-cost]').forEach(function(el){el.addEventListener('change',function(){el.value=fmt(num(el.value));saveFinance(false);preview();});});
+ var ok=validInsurance(r);notify('draftStatus',ok?m+' 보험료 확정 기록을 불러왔습니다.':m+' 확정 보험료가 없습니다. 메일 작성 탭에서 먼저 저장하세요.');
+ notify('salesStatus',salesParsed?'저장된 매출 인식 결과를 불러왔습니다.':'매출 메일을 붙여넣고 자동 인식하세요.');
+ compare();preview();if(showMessage&&!ok)alert(m+' 보험료가 확정 저장되지 않았습니다.');}
+function compare(){var m=$('draftMonth').value,r=store.read(m)||{},p=store.read(prev(m))||{},a=validInsurance(r)?r.insurance.amounts:null,b=validInsurance(p)?p.insurance.amounts:null;
+ $('insuranceCompare').innerHTML=ins.map(function(i){var c=a?num(a[i]):null,o=b?num(b[i]):null;return '<tr><th>'+labels[i]+'</th><td>'+ (o===null?'미저장':fmt(o)) +'</td><td>'+(c===null?'미저장':fmt(c))+'</td><td>'+(c===null?'—':change(c,o))+'</td><td>'+(c===null?'—':rate(c,o))+'</td></tr>';}).join('');
+ $('insuranceFoot').innerHTML='<tr><th>합계</th><th>'+(b?fmt(total(b)):'미저장')+'</th><th>'+(a?fmt(total(a)):'미저장')+'</th><th>'+(a?change(total(a),b?total(b):null):'—')+'</th><th>'+(a?rate(total(a),b?total(b):null):'—')+'</th></tr>';}
+function canOutput(){var r=store.read($('draftMonth').value);if(!validInsurance(r)){alert('확정 보험료가 없는 달은 출력할 수 없습니다.');return false;}if(!salesParsed){alert('경영기획팀 매출을 먼저 자동 인식해 주세요.');return false;}return true;}
+function preview(){var m=$('draftMonth').value,r=store.read(m)||{},p=store.read(prev(m))||{},d=draftValues(),a=validInsurance(r)?r.insurance.amounts:null,b=validInsurance(p)?p.insurance.amounts:null;
+ var sTotal=brands.reduce(function(s,t){return s+d.sales[t[0]];},0),cTotal=brands.reduce(function(s,t){return s+d.costs[t[0]];},0),it=a?total(a):0;
+ var html='<div id="exportReport"><h3>'+esc(m)+' 4대 사회보험료 청구내역</h3><table class="report-table"><thead><tr><th>구분</th><th>전월 고지액</th><th>당월 고지액</th><th>증감액</th></tr></thead><tbody>';
+ ins.forEach(function(i){html+='<tr><th>'+labels[i]+'</th><td>'+(b?fmt(b[i]):'—')+'</td><td>'+(a?fmt(a[i]):'미확정')+'</td><td>'+(a?change(num(a[i]),b?num(b[i]):null):'—')+'</td></tr>';});
+ html+='</tbody><tfoot><tr><th>합계</th><th>'+(b?fmt(total(b)):'—')+'</th><th>'+(a?fmt(it):'미확정')+'</th><th>'+(a?change(it,b?total(b):null):'—')+'</th></tr></tfoot></table>';
+ html+='<h4>매출액 / 인건비</h4><table class="report-table"><thead><tr><th>구분</th><th>매출액</th><th>인건비</th></tr></thead><tbody>';
+ brands.forEach(function(t){html+='<tr><th>'+esc(t[1])+'</th><td>'+fmt(d.sales[t[0]])+'</td><td>'+fmt(d.costs[t[0]])+'</td></tr>';});
+ html+='</tbody><tfoot><tr><th>합계</th><th>'+fmt(sTotal)+'</th><th>'+fmt(cTotal)+'</th></tr></tfoot></table>';
+ html+='<p>매출액 대비 보험료: '+(a&&sTotal?(it/sTotal*100).toFixed(2)+'%':'—')+' / 인건비 대비 보험료: '+(a&&cTotal?(it/cTotal*100).toFixed(2)+'%':'—')+'</p>';
+ var hasNotes=ins.some(function(i){return d.notes[i].trim();});if(hasNotes||d.overall.trim()){html+='<h4>검토 내용</h4>';ins.forEach(function(i){if(d.notes[i].trim())html+='<p><b>'+labels[i]+'</b>: '+esc(d.notes[i]).replace(/\n/g,'<br>')+'</p>';});if(d.overall.trim())html+='<p>'+esc(d.overall).replace(/\n/g,'<br>')+'</p>';}
+ html+='<p class="hint">고지월: '+esc(m)+(r.insurance&&r.insurance.payDate?' · 납부일: '+esc(r.insurance.payDate):'')+' · 작성 전 최종 검증 필요</p></div>';
+ $('draftPreview').innerHTML=html;$('financeFoot').innerHTML='<tr><th>합계</th><th>'+fmt(sTotal)+'</th><th>'+fmt(cTotal)+'</th></tr>';}
+async function copyDraft(){if(!canOutput())return;saveFinance(false);var html=$('exportReport').outerHTML;var plain=$('exportReport').innerText;try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);}else{var range=document.createRange();range.selectNodeContents($('exportReport'));var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);if(!document.execCommand('copy'))throw Error('복사 실패');sel.removeAllRanges();}notify('draftStatus','기안 표 복사 완료');}catch(e){alert('복사에 실패했습니다. 미리보기 표를 직접 선택하여 복사해 주세요.');}}
+function archive(){var a=store.all().months;var keys=Object.keys(a).sort().reverse();$('archiveList').innerHTML=keys.length?'<table class="report-table"><thead><tr><th>고지월</th><th>보험료</th><th>기안</th><th>최종 수정</th></tr></thead><tbody>'+keys.map(function(k){var r=a[k];return '<tr><th>'+k+'</th><td>'+(validInsurance(r)?fmt(total(r.insurance.amounts))+'원':'미확정')+'</td><td>'+(r.draft?'입력 있음':'미입력')+'</td><td>'+esc((r.updatedAt||'').slice(0,10))+'</td></tr>';}).join('')+'</tbody></table>':'<p>저장된 기록이 없습니다.</p>';}
+function backup(){var data=JSON.stringify(store.all(),null,2);var url=URL.createObjectURL(new Blob([data],{type:'application/json'}));var a=document.createElement('a');a.href=url;a.download='4대보험_월별백업_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+function restore(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){try{var db=JSON.parse(reader.result);if(!confirm('현재 브라우저의 월별 기록 전체를 백업 파일로 교체합니다. 계속하시겠습니까?'))return;store.overwrite(db);archive();load(false);alert('백업 복원을 완료했습니다.');}catch(err){alert('복원 실패: '+err.message);}finally{e.target.value='';}};reader.readAsText(f);}
+return {init:init,onPdfLoaded:onPdfLoaded,onAmountEdited:onAmountEdited};
+})();

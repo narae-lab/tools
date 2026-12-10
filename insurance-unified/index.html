@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4대보험 통합 업무 도구</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>4대보험 통합 업무 도구</h1>
+    <p>매월 1일 고지서 검토·메일 작성, 10일 기안 상신을 한곳에서 관리합니다. 자료는 현재 브라우저에만 저장되며 서버로 업로드하지 않습니다.</p>
+  </header>
+
+  <main>
+    <nav class="work-tabs" aria-label="업무 선택">
+      <button type="button" class="active" data-view="mail">1일 · 메일 작성</button>
+      <button type="button" data-view="draft">10일 · 기안 상신</button>
+      <button type="button" data-view="archive">월별 보관함</button>
+    </nav>
+    <div id="mailView">
+    <!-- 1. 업로드 -->
+    <section class="card">
+      <h2><span class="num">1</span>고지서 올리기</h2>
+      <label id="drop" class="drop">
+        <input id="fileInput" type="file" accept="application/pdf" multiple hidden>
+        <strong>고지서 PDF를 여기에 끌어다 놓거나 클릭해서 선택</strong>
+        <span>당월분 고지서 원본을 모두 한꺼번에 올려주세요 (전사·현장산재·국민연금 등)</span>
+      </label>
+      <ul id="fileList" class="file-list"></ul>
+      <div id="warnings" class="warnings" hidden></div>
+      <button id="resetBtn" class="btn ghost small" hidden>모두 지우고 다시 올리기</button>
+    </section>
+
+    <div id="result" hidden>
+      <!-- 2. 금액·날짜 확인 -->
+      <section class="card">
+        <h2><span class="num">2</span>금액·날짜 확인</h2>
+        <div class="grid2">
+          <div>
+            <table class="sum">
+              <thead><tr><th>구분</th><th id="sumMonth"></th></tr></thead>
+              <tbody id="sumBody"></tbody>
+              <tfoot><tr><th>합계</th><td id="sumTotal" class="num-cell"></td></tr></tfoot>
+            </table>
+            <p class="hint">금액이 다르게 읽혔다면 칸을 눌러 직접 고칠 수 있어요.</p>
+          </div>
+          <div class="fields">
+            <label>납부일
+              <input id="payDate" type="date">
+              <small>고지서 납기일 기준, 주말이면 다음 월요일로 자동 조정해요. 공휴일은 직접 바꿔주세요.</small>
+            </label>
+            <label>기안 상신 예정일
+              <input id="submitDate" type="date">
+              <small>비워두면 메일에 노란색 ○/○(○)로 표시돼요.</small>
+            </label>
+            <div id="billInfo" class="bill-info"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="monthSaveCard">
+        <h2><span class="num">3</span>월별 보험료 확정 저장</h2>
+        <p class="hint">메일 발송 전 실제 고지금액과 납부일을 확인하고 저장하세요. 저장된 월별 금액은 기안 상신에서 다시 사용합니다.</p>
+        <div class="actions"><button id="saveInsuranceBtn" class="btn primary">이 달 보험료 확정 저장</button><strong id="saveState" class="hint" role="status"></strong></div>
+      </section>
+      <!-- 3. 메일 -->
+      <section class="card">
+        <h2><span class="num">3</span>메일</h2>
+        <p class="recip" id="recip"></p>
+        <div class="row">
+          <div class="subject" id="subject"></div>
+          <button class="btn" data-copy="subject">제목 복사</button>
+        </div>
+        <div class="preview" id="mailPreview"></div>
+        <div class="actions">
+          <button class="btn primary" data-copy="body">본문 전체 복사</button>
+          <button class="btn" data-copy="table">당월금액 표만 복사</button>
+        </div>
+      </section>
+
+      <!-- 4. PDF -->
+      <section class="card">
+        <h2><span class="num">4</span>PDF 파일</h2>
+        <label id="pensionOpt" class="check" hidden>
+          <input id="separatePension" type="checkbox">
+          전체 파일에서 국민연금을 (국민연금) 파일로 따로 저장
+        </label>
+        <div class="file-groups">
+          <div>
+            <h3>유첨 <small>회계팀 공유용 · 청구서 앞장만</small></h3>
+            <ul id="attachList" class="out-list"></ul>
+          </div>
+          <div>
+            <h3>전체 <small>고지내역서(전체) 폴더 보관용</small></h3>
+            <ul id="fullList" class="out-list"></ul>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="downloadAll" class="btn primary">모두 다운로드</button>
+        </div>
+      </section>
+    </div>
+    </div>
+    <section id="draftView" hidden>
+      <section class="card">
+        <h2>기안 상신 · 월별 자료</h2>
+        <div class="toolbar"><label>고지월 <input id="draftMonth" type="month"></label><button id="loadDraftBtn" class="btn">저장 자료 불러오기</button><span id="draftStatus" class="hint" role="status"></span></div>
+        <p class="hint">보험료는 1일 메일 작성에서 확정 저장한 금액을 사용합니다. 확정되지 않은 달에는 기안 출력이 제한됩니다.</p>
+        <table class="report-table"><thead><tr><th>보험</th><th>전월 고지액</th><th>당월 고지액</th><th>증감액</th><th>증감률</th></tr></thead><tbody id="insuranceCompare"></tbody><tfoot id="insuranceFoot"></tfoot></table>
+      </section>
+      <section class="card">
+        <h2>매출 · 인건비 입력</h2>
+        <label class="field-block">경영기획팀 매출 메일 붙여넣기<textarea id="salesPaste" rows="7" placeholder="폴바셋: 13,720,675,862원&#10;커피유통: 1,085,878,037원&#10;일뽀르노: ..."></textarea></label>
+        <div class="actions"><button id="parseSalesBtn" class="btn">매출 자동 인식</button><span id="salesStatus" class="hint" role="status"></span></div>
+        <p class="hint">폴바셋 + 커피유통은 합산, 싱하식당 샤브는 제외합니다. 누락 또는 중복 브랜드는 확인 경고를 표시합니다.</p>
+        <table class="report-table"><thead><tr><th>기안 반영 구분</th><th>매출액 (원)</th><th>인건비 (원) · 직접 입력</th></tr></thead><tbody id="financeBody"></tbody><tfoot id="financeFoot"></tfoot></table>
+      </section>
+      <section class="card">
+        <h2>전월 대비 검토</h2>
+        <p class="hint">증감액은 자동 계산하지만, 실제 원인은 확정할 수 없습니다. 확인한 근거를 메모로 남겨주세요.</p>
+        <div id="reviewFields"></div>
+        <label class="field-block">기안 비고 / 총괄 검토 메모<textarea id="draftNote" rows="3"></textarea></label>
+        <div class="actions"><button id="saveDraftBtn" class="btn primary">기안 입력자료 저장</button><button id="copyDraftBtn" class="btn">기안 표 복사</button><button id="printDraftBtn" class="btn">인쇄 / PDF 저장</button></div>
+      </section>
+      <section class="card"><h2>기안지 표 미리보기</h2><div id="draftPreview" class="preview report-preview"></div></section>
+    </section>
+    <section id="archiveView" hidden>
+      <section class="card"><h2>월별 보관함</h2><p class="hint">이 브라우저에 저장된 데이터입니다. GitHub에 자동 동기화되지 않습니다. 월별 업무 완료 후 백업을 내려받으세요.</p><div id="archiveList"></div><div class="actions"><button id="exportBackupBtn" class="btn primary">전체 백업(JSON) 다운로드</button><label class="btn upload-btn">백업 복원<input type="file" id="importBackupInput" accept="application/json,.json" hidden></label></div></section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- 라이브러리 (인터넷 없이 동작하도록 함께 들어있음) -->
+  <script src="lib/pdf.min.js"></script>
+  <script src="lib/pdf.worker.min.js"></script>
+  <script src="lib/pdf-lib.min.js"></script>
+  <!-- 기능별 모듈 (순서 중요) -->
+  <script src="js/config.js"></script>
+  <script src="js/dateUtil.js"></script>
+  <script src="js/pdfParser.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/pdfBuilder.js"></script>
+  <script src="js/mailTemplate.js"></script>
+  <script src="js/clipboard.js"></script>
+  <script src="js/monthStore.js"></script>
+  <script src="js/draft.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
