@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연차 취소 회신 도우미</title>
+<style>
+:root{font-family:'맑은 고딕','Malgun Gothic',system-ui,sans-serif;color:#2a2b2d;background:#f0f1f3;font-size:15px;--dark:#3f4042;--line:#dbdcde;--warn:#fff3cd;--warnline:#e0b84a;--ok:#2f7a4a}
+*{box-sizing:border-box}body{margin:0}
+button,input,select{font:inherit;font-size:14px}
+button{white-space:nowrap;cursor:pointer;border:1px solid #c9cacc;background:#fff;color:#333436;padding:7px 12px;border-radius:4px}
+button:hover{background:#eff0f2}button:disabled{opacity:.45;cursor:default}
+.primary{background:#494a4c;color:#fff;border-color:#494a4c}.primary:hover{background:#37383a}
+.danger{color:#b3261e;border-color:#e3b4b0}
+header{height:56px;background:var(--dark);color:#fff;display:flex;align-items:center;padding:0 24px;gap:12px}
+header h1{font-size:18px;margin:0;font-weight:600}header span{font-size:13px;color:#d6d7d9}
+main{max-width:1100px;margin:0 auto;padding:18px 20px 60px;display:grid;gap:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+h2{font-size:16px;margin:0 0 4px}.sub{font-size:13px;color:#6a6b6d;margin:0 0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+#drop{border:2px dashed #b9babc;border-radius:6px;padding:26px;text-align:center;color:#5a5b5d;background:#fafafa;outline:none}
+#drop.on,#drop:focus{border-color:#494a4c;background:#f3f4f6}
+#drop b{color:#2a2b2d}
+#status{font-size:13px;margin-top:8px;min-height:18px}
+#status.err{color:#b3261e}#status.ok{color:var(--ok)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{max-height:60px;border:1px solid var(--line);border-radius:3px}
+table.grid{border-collapse:collapse;width:100%;font-size:14px}
+table.grid th,table.grid td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+table.grid th{background:#f3f4f6;font-weight:600}
+table.grid input{width:100%;border:1px solid transparent;padding:4px;text-align:center;background:transparent}
+table.grid input:focus{border-color:#9a9b9d;background:#fff;outline:none}
+td.bad{background:var(--warn)}td.bad input{color:#7a4b00}
+.empty{color:#8a8b8d;font-size:13px;padding:14px;text-align:center}
+.mailbox{border:1px solid var(--line);border-radius:4px;padding:16px;background:#fff;overflow:auto}
+.note{font-size:12px;color:#6a6b6d}
+.badge{display:inline-block;font-size:12px;background:#eceef0;border-radius:10px;padding:1px 8px;margin-left:6px;color:#444}
+label.inl{font-size:14px;display:flex;align-items:center;gap:6px}
+input[type=date],input[type=month],select{border:1px solid #c5c6c8;border-radius:3px;padding:6px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a2b2d;color:#fff;padding:9px 16px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:.95}
+details summary{cursor:pointer;font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<header><h1>연차 취소 회신 도우미</h1><span>e-HR 캡처 → 회신메일 본문 · 엑셀 기록</span></header>
+<main>
+
+<section>
+  <h2>① e-HR 일근태관리 캡처 붙여넣기</h2>
+  <p class="sub">일근태관리 결과 표를 캡처한 뒤 아래 칸을 누르고 <b>Ctrl+V</b> 하세요. 여러 번 붙여넣으면 ②에 계속 쌓여요. (이미지 파일을 끌어다 놓아도 돼요)</p>
+  <div id="drop" tabindex="0"><b>여기를 클릭하고 Ctrl+V</b><br><span class="note">캡처 이미지는 이 PC 브라우저 안에서만 읽고, 어디에도 보내거나 저장하지 않아요.</span></div>
+  <div id="status"></div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="row" style="margin-top:8px"><input type="file" id="file" accept="image/*" multiple style="font-size:13px"></div>
+</section>
+
+<section>
+  <div class="row"><h2>② 인식 결과 확인·수정</h2><span class="badge" id="cnt">0건</span><span class="spacer"></span>
+    <button id="addRow">행 직접 추가</button><button id="clearWork" class="danger">모두 지우기</button></div>
+  <p class="sub">이름은 글자 인식이 틀릴 수 있어요. <b>노란 칸</b>은 꼭 확인해 주세요. 칸을 눌러 바로 고칠 수 있어요.</p>
+  <table class="grid" id="workTbl">
+    <thead><tr><th style="width:110px">사번</th><th style="width:110px">성명</th><th style="width:130px">일자</th><th>근태</th><th style="width:80px">일수</th><th style="width:60px"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <datalist id="kinds"></datalist>
+</section>
+
+<section>
+  <div class="row"><h2>③ 회신메일 본문</h2><span class="spacer"></span><button id="copyMail" class="primary">메일 본문 복사</button></div>
+  <p class="sub">같은 사람 · 같은 근태 · 날짜가 하루씩 이어지는 건은 한 줄로 합쳐요. 복사한 뒤 회신 메일 본문에 붙여넣으세요. (서명은 Outlook이 자동으로 넣어요)</p>
+  <div class="mailbox" id="mail"></div>
+  <div class="row" style="margin-top:14px">
+    <label class="inl">요청일 <input type="date" id="reqDate"></label>
+    <button id="copyRows">엑셀 행 복사</button>
+    <button id="saveRec" class="primary">기록에 저장</button>
+    <span class="note">기록에 저장하면 ②가 비워지고 ④ 보관함에 쌓여요.</span>
+  </div>
+</section>
+
+<section>
+  <div class="row"><h2>④ 기록 보관함</h2><span class="badge" id="recCnt">0건</span><span class="spacer"></span>
+    <label class="inl">요청월 <select id="month"></select></label>
+    <button id="dlMonth" class="primary">이 달 엑셀 다운로드</button>
+    <button id="dlAll">전체 엑셀 다운로드</button>
+  </div>
+  <p class="sub">이 PC · 이 브라우저에 자동 저장돼요. 브라우저 기록(사이트 데이터)을 지우면 사라지니 <b>매월 엑셀로 내려받아 두세요.</b></p>
+  <table class="grid" id="recTbl">
+    <thead><tr><th>사번</th><th>성함</th><th>시작일</th><th>종료일</th><th>근태</th><th>일수</th><th>요청일</th><th>취소여부</th><th style="width:60px"></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <details style="margin-top:12px"><summary>다른 PC로 옮기거나 지워진 기록 되살리기</summary>
+    <p class="note">이 도구에서 내려받은 엑셀 파일을 불러오면 보관함에 합쳐져요. (같은 사번·시작일·근태·요청일 행은 중복으로 보고 건너뛰어요)</p>
+    <input type="file" id="importX" accept=".xlsx">
+  </details>
+</section>
+</main>
+<div id="toast"></div>
+
+<script src="lib/tesseract.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script>
+'use strict';
+/* ---------- 기준값 ---------- */
+const UNITS = {'연차':1,'연차(1년미만)':1,'반차':0.5,'반차(1년미만)':0.5,'반반차':0.25,'반반차(1년미만)':0.25};
+const KINDS = Object.keys(UNITS);
+const LS_WORK = 'leaveCancel.work.v1', LS_REC = 'leaveCancel.records.v1';
+const HEAD = ['사번','성함','시작일','종료일','근태','일수','요청일','취소여부'];
+document.getElementById('kinds').innerHTML = KINDS.map(k=>`<option value="${k}">`).join('');
+
+/* ---------- 저장소 ---------- */
+function load(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch(e){return []}}
+function save(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){toast('브라우저 저장에 실패했어요. 엑셀로 내려받아 두세요.')}}
+let work = load(LS_WORK);     // {id,emp,name,date:'YYYY.MM.DD',kind,days}
+let recs = load(LS_REC);      // {id,emp,name,start,end,kind,days,req:'YYYY-MM-DD',cancel:1}
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- 유틸 ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function fmtNum(n){if(n===''||n==null||isNaN(n))return '';return String(Math.round(n*100)/100)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function normDate(s){const m=String(s).match(/(20\d{2})\D*?(\d{1,2})\D+?(\d{1,2})/);if(!m)return null;
+  const y=+m[1],mo=+m[2],d=+m[3];const dt=new Date(y,mo-1,d);if(dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return y+'.'+String(mo).padStart(2,'0')+'.'+String(d).padStart(2,'0')}
+function dateObj(s){const [y,m,d]=s.split('.').map(Number);return new Date(y,m-1,d)}
+function nextDay(s){const d=dateObj(s);d.setDate(d.getDate()+1);return normDate(d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate())}
+
+/* ---------- 근태명 보정 ---------- */
+function normKind(raw){
+  let s=String(raw||'').replace(/\s+/g,'').replace(/[（]/g,'(').replace(/[）]/g,')');
+  if(!s)return '';
+  if(KINDS.includes(s))return s;
+  const under=/미만|1년|년미|녀미|1넌/.test(s);
+  const base=s.replace(/\(.*$/,'');
+  let k=null;
+  if(/반반|빈반|반빈/.test(base))k='반반차';
+  else if(/반|빈/.test(base))k='반차';
+  else if(/연|언|원/.test(base)&&/차|자/.test(base))k='연차';
+  if(!k)return s;               // 알 수 없는 근태는 그대로 두고 노란색 표시
+  return under?k+'(1년미만)':k;
+}
+
+/* ---------- OCR 결과 → 행 ---------- */
+function parseText(text){
+  const out=[];
+  for(let line of text.split(/\n/)){
+    line=line.replace(/[，、。]/g,' ');
+    const em=line.match(/(?<!\d)(\d{7})(?!\d)/); if(!em)continue;
+    const after=line.slice(em.index+7);
+    const dm=after.match(/(20\d{2})\s*[.\-,·_]\s*(\d{1,2})\s*[.\-,·_]\s*(\d{1,2})/); if(!dm)continue;
+    const nameZone=after.slice(0,dm.index);
+    const nm=nameZone.match(/[가-힣]{2,5}/);
+    const rest=after.slice(dm.index+dm[0].length).replace(/^[^가-힣]*/,'');
+    const kindRaw=(rest.split(/\s{2,}/)[0]||'').trim();
+    const kind=normKind(kindRaw);
+    out.push({id:uid(),emp:em[1],name:nm?nm[0]:'',date:normDate(dm[0])||dm[0],kind,days:UNITS[kind]??''});
+  }
+  return out;
+}
+
+/* ---------- OCR ---------- */
+let workerP=null;
+function getWorker(){
+  if(!workerP){
+    const base=new URL('lib/',location.href).href;
+    workerP=Tesseract.createWorker('kor',1,{workerPath:base+'worker.min.js',corePath:base+'core/',langPath:base+'lang',gzip:true})
+      .then(async w=>{await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return w})
+      .catch(e=>{workerP=null;throw e});
+  }
+  return workerP;
+}
+function preprocess(img){
+  const scale=img.naturalWidth>2200?2:3;
+  const c=document.createElement('canvas');c.width=img.naturalWidth*scale;c.height=img.naturalHeight*scale;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];const v=g>170?255:0;p[i]=p[i+1]=p[i+2]=v}
+  x.putImageData(d,0,0);return c;
+}
+function setStatus(m,cls){const s=$('#status');s.textContent=m;s.className=cls||''}
+let busy=Promise.resolve();
+function handleFiles(files){
+  for(const f of files){ if(!f.type.startsWith('image/'))continue; busy=busy.then(()=>ocrOne(f)); }
+}
+async function ocrOne(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const th=document.createElement('img');th.src=url;$('#thumbs').appendChild(th);
+    setStatus(workerP?'글자를 읽는 중이에요…':'인식 도구를 처음 불러오는 중이에요. 10~30초 걸릴 수 있어요…');
+    const w=await getWorker();
+    setStatus('글자를 읽는 중이에요…');
+    const r=await w.recognize(preprocess(img));
+    const rows=parseText(r.data.text);
+    let added=0,dup=0;
+    for(const row of rows){
+      if(work.some(x=>x.emp===row.emp&&x.date===row.date&&x.kind===row.kind)){dup++;continue}
+      work.push(row);added++;
+    }
+    save(LS_WORK,work);renderAll();
+    if(!rows.length)setStatus('표에서 사번·일자를 찾지 못했어요. 일근태관리 표 부분이 잘 보이게 다시 캡처하거나 "행 직접 추가"로 넣어 주세요.','err');
+    else setStatus(`${added}건 추가했어요${dup?` (이미 있는 ${dup}건은 건너뜀)`:''}. 노란 칸을 확인해 주세요.`,'ok');
+  }catch(e){
+    console.error(e);
+    setStatus('인식 도구를 불러오지 못했어요. 인터넷 연결 또는 회사망 차단 여부를 확인해 주세요. ('+(e&&e.message||e)+')','err');
+  }
+}
+const drop=$('#drop');
+drop.addEventListener('click',()=>drop.focus());
+document.addEventListener('paste',e=>{
+  const fs=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());
+  if(fs.length){e.preventDefault();handleFiles(fs)}
+  else if(document.activeElement===drop)setStatus('붙여넣은 내용에 이미지가 없어요. 캡처(Win+Shift+S) 후 다시 붙여넣어 주세요.','err');
+});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');handleFiles(e.dataTransfer.files)});
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+
+/* ---------- ② 작업 표 ---------- */
+function checks(r){return{
+  emp:!/^\d{7}$/.test(r.emp), name:!/^[가-힣]{2,5}$/.test(r.name),
+  date:!normDate(r.date)||normDate(r.date)!==r.date, kind:!KINDS.includes(r.kind),
+  days:r.days===''||isNaN(r.days)||+r.days<=0 }}
+function renderWork(){
+  const tb=$('#workTbl tbody');$('#cnt').textContent=work.length+'건';
+  if(!work.length){tb.innerHTML='<tr><td colspan="6" class="empty">아직 인식된 내용이 없어요.</td></tr>';return}
+  tb.innerHTML=work.map(r=>{const c=checks(r);
+    const cell=(f,v,extra='')=>`<td class="${c[f]?'bad':''}"><input data-id="${r.id}" data-f="${f}" value="${esc(v)}" ${extra}></td>`;
+    return `<tr>${cell('emp',r.emp)}${cell('name',r.name)}${cell('date',r.date)}${cell('kind',r.kind,'list="kinds"')}${cell('days',fmtNum(r.days))}<td><button data-del="${r.id}">삭제</button></td></tr>`}).join('');
+}
+$('#workTbl').addEventListener('change',e=>{
+  const i=e.target;if(!i.dataset.f)return;const r=work.find(x=>x.id===i.dataset.id);if(!r)return;
+  let v=i.value.trim();
+  if(i.dataset.f==='date')v=normDate(v)||v;
+  if(i.dataset.f==='kind'){v=normKind(v);if(UNITS[v]!=null)r.days=UNITS[v]}
+  if(i.dataset.f==='days')v=v===''?'':Number(v);
+  r[i.dataset.f]=v;save(LS_WORK,work);renderAll();
+});
+$('#workTbl').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;work=work.filter(x=>x.id!==id);save(LS_WORK,work);renderAll()});
+$('#addRow').onclick=()=>{work.push({id:uid(),emp:'',name:'',date:'',kind:'연차',days:1});save(LS_WORK,work);renderAll();
+  const ins=$('#workTbl tbody').querySelectorAll('tr:last-child input');ins[0]&&ins[0].focus()};
+$('#clearWork').onclick=()=>{if(!work.length||!confirm('②의 인식 결과를 모두 지울까요?'))return;work=[];save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');renderAll()};
+
+/* ---------- 합치기 ---------- */
+function merged(){
+  const valid=work.filter(r=>normDate(r.date));
+  const groups={};
+  for(const r of valid){const k=r.emp+'|'+r.kind;(groups[k]=groups[k]||[]).push(r)}
+  const out=[];
+  for(const g of Object.values(groups)){
+    const uniq=[...new Map(g.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+    let cur=null;
+    for(const r of uniq){
+      if(cur&&nextDay(cur.end)===r.date){cur.end=r.date;cur.days+=Number(r.days)||0}
+      else{cur&&out.push(cur);cur={emp:r.emp,name:r.name,start:r.date,end:r.date,kind:r.kind,days:Number(r.days)||0}}
+    }
+    cur&&out.push(cur);
+  }
+  // 원래 붙여넣은 순서(첫 등장)를 유지
+  const order=new Map();work.forEach((r,i)=>{const k=r.emp+'|'+r.kind;if(!order.has(k))order.set(k,i)});
+  return out.sort((a,b)=>(order.get(a.emp+'|'+a.kind)-order.get(b.emp+'|'+b.kind))||a.start.localeCompare(b.start));
+}
+
+/* ---------- ③ 메일 ---------- */
+const F="font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt;";
+function mailHTML(rows){
+  const th=`style="${F}border:1px solid #000;padding:4px 14px;text-align:center;font-weight:bold;"`;
+  const td=`style="${F}border:1px solid #000;padding:4px 14px;text-align:center;"`;
+  const table=`<table style="border-collapse:collapse;" cellpadding="0" cellspacing="0"><tr>${['사번','성함','시작일','종료일','근태','일수'].map(h=>`<th ${th}>${h}</th>`).join('')}</tr>`+
+    rows.map(r=>`<tr><td ${td}>${esc(r.emp)}</td><td ${td}>${esc(r.name)}</td><td ${td}>${esc(r.start)}</td><td ${td}>${esc(r.end)}</td><td ${td}>${esc(r.kind)}</td><td ${td}>${fmtNum(r.days)}</td></tr>`).join('')+`</table>`;
+  const p=t=>`<p style="${F}margin:0;">${t}</p>`;
+  return `<div style="${F}">${p('안녕하세요.')}${p('HR팀 정나래입니다.')}${p('&nbsp;')}${p('&nbsp;')}${p('아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.')}${p('&nbsp;')}${table}${p('&nbsp;')}${p('감사합니다.')}${p('정나래 드림')}</div>`;
+}
+function mailText(rows){
+  return ['안녕하세요.','HR팀 정나래입니다.','','','아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.','',
+    ['사번','성함','시작일','종료일','근태','일수'].join('\t'),...rows.map(r=>[r.emp,r.name,r.start,r.end,r.kind,fmtNum(r.days)].join('\t')),
+    '','감사합니다.','정나래 드림'].join('\n');
+}
+function renderMail(){const m=merged();$('#mail').innerHTML=m.length?mailHTML(m):'<div class="empty">②에 내용이 있으면 여기에 본문이 만들어져요.</div>'}
+async function copyRich(html,text){
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);return true}
+  catch(e){const d=document.createElement('div');d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px';d.innerHTML=html;document.body.appendChild(d);
+    const r=document.createRange();r.selectNodeContents(d);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand('copy');s.removeAllRanges();d.remove();return ok}
+}
+function hasProblems(){return work.some(r=>Object.values(checks(r)).some(Boolean))}
+$('#copyMail').onclick=async()=>{const m=merged();if(!m.length)return toast('복사할 내용이 없어요');
+  if(hasProblems()&&!confirm('②에 노란 칸(확인 필요)이 남아 있어요. 그래도 복사할까요?'))return;
+  toast(await copyRich(mailHTML(m),mailText(m))?'메일 본문을 복사했어요. 회신 메일에 붙여넣으세요':'복사에 실패했어요')};
+
+/* ---------- 엑셀 행 / 저장 ---------- */
+$('#reqDate').value=today();
+function toRecs(){const req=$('#reqDate').value||today();return merged().map(r=>({id:uid(),...r,req,cancel:1}))}
+$('#copyRows').onclick=async()=>{const rs=toRecs();if(!rs.length)return toast('복사할 내용이 없어요');
+  const t=rs.map(r=>[r.emp,r.name,r.start,r.end,r.kind,fmtNum(r.days),r.req,r.cancel].join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('엑셀 행을 복사했어요. 사번 칸에 붙여넣으세요')}catch(e){toast('복사에 실패했어요')}};
+const recKey=r=>[r.emp,r.start,r.kind,r.req].join('|');
+$('#saveRec').onclick=()=>{const rs=toRecs();if(!rs.length)return toast('저장할 내용이 없어요');
+  if(hasProblems()&&!confirm('②에 노란 칸(확인 필요)이 남아 있어요. 그래도 저장할까요?'))return;
+  const keys=new Set(recs.map(recKey));const dups=rs.filter(r=>keys.has(recKey(r)));
+  if(dups.length&&!confirm(`같은 사번·시작일·근태·요청일 기록이 이미 ${dups.length}건 있어요. 중복으로 또 저장할까요?`))return;
+  recs.push(...rs);save(LS_REC,recs);work=[];save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');
+  $('#month').dataset.want=rs[0].req.slice(0,7);renderAll();toast(`${rs.length}건 보관함에 저장했어요`)};
+
+/* ---------- ④ 보관함 ---------- */
+function renderRecs(){
+  $('#recCnt').textContent=recs.length+'건';
+  const months=[...new Set(recs.map(r=>r.req.slice(0,7)))].sort().reverse();
+  const sel=$('#month');const want=sel.dataset.want||sel.value||months[0]||today().slice(0,7);delete sel.dataset.want;
+  if(!months.includes(want))months.unshift(want);
+  sel.innerHTML=months.map(m=>`<option ${m===want?'selected':''}>${m}</option>`).join('');
+  const list=recs.filter(r=>r.req.slice(0,7)===sel.value).sort((a,b)=>b.req.localeCompare(a.req));
+  const tb=$('#recTbl tbody');
+  tb.innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.emp)}</td><td>${esc(r.name)}</td><td>${esc(r.start)}</td><td>${esc(r.end)}</td><td>${esc(r.kind)}</td><td>${fmtNum(r.days)}</td><td>${esc(r.req)}</td><td>${r.cancel}</td><td><button data-rdel="${r.id}">삭제</button></td></tr>`).join('')
+    :'<tr><td colspan="9" class="empty">이 달 기록이 없어요.</td></tr>';
+}
+$('#month').onchange=renderRecs;
+$('#recTbl').addEventListener('click',e=>{const id=e.target.dataset.rdel;if(!id)return;const r=recs.find(x=>x.id===id);
+  if(!confirm(`${r.name}(${r.emp}) ${r.start} ${r.kind} 기록을 삭제할까요?`))return;recs=recs.filter(x=>x.id!==id);save(LS_REC,recs);renderRecs()});
+function download(rows,fname){
+  const aoa=[HEAD,...rows.sort((a,b)=>b.req.localeCompare(a.req)).map(r=>[r.emp,r.name,r.start,r.end,r.kind,Number(r.days),r.req,Number(r.cancel)])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[10,10,12,12,16,6,12,8].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'연차취소자');XLSX.writeFile(wb,fname);
+}
+$('#dlMonth').onclick=()=>{const m=$('#month').value;const rs=recs.filter(r=>r.req.slice(0,7)===m);if(!rs.length)return toast('이 달 기록이 없어요');download(rs,`연차취소자_${m}.xlsx`)};
+$('#dlAll').onclick=()=>{if(!recs.length)return toast('기록이 없어요');download([...recs],`연차취소자_전체_${today()}.xlsx`)};
+$('#importX').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets['연차취소자']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});const h=rows[0].map(String);
+    if(HEAD.some((x,i)=>h[i]!==x))return toast('이 도구에서 내려받은 형식(사번~취소여부)이 아니에요');
+    const keys=new Set(recs.map(recKey));let n=0,skip=0;
+    for(const r of rows.slice(1)){if(!r[0])continue;const o={id:uid(),emp:String(r[0]),name:r[1],start:r[2],end:r[3],kind:r[4],days:Number(r[5]),req:r[6],cancel:Number(r[7])||1};
+      if(keys.has(recKey(o))){skip++;continue}keys.add(recKey(o));recs.push(o);n++}
+    save(LS_REC,recs);renderRecs();toast(`${n}건 불러왔어요${skip?` (중복 ${skip}건 건너뜀)`:''}`);
+  }catch(err){console.error(err);toast('엑셀을 읽지 못했어요')}});
+
+function renderAll(){renderWork();renderMail();renderRecs()}
+renderAll();
+</script>
+</body>
+</html>
