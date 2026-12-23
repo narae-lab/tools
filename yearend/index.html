@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 지원센터</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161f);--soft:light-dark(#f2f2f7,#18202c);--card:light-dark(#fff,#1c2634);--ink:light-dark(#1f2329,#eef1f5);--sub:light-dark(#5a626d,#aeb7c4);--line:light-dark(#d9dde4,#354254);--blue:light-dark(#194e92,#8fbcf0);--field:#194e92;--sky:#00a0d8;--brown:light-dark(#8b705a,#c9ab91);--brownfill:#86694f;--pick:light-dark(#e6effa,#223a5a);--warn:light-dark(#8a4b00,#f2bd7c);--warnbg:light-dark(#fdf3e3,#33281a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+.w{max-width:1160px;margin-inline:auto;padding-inline:20px}
+h1,h2,h3,p,ul,ol{margin:0}h2{font-size:28px;line-height:1.25}h3{font-size:18px;line-height:1.4}
+a{color:var(--blue)}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);padding:24px}
+.tbd{display:inline-block;padding:0 7px;font-size:13px;font-weight:500;color:var(--warn);background:var(--warnbg)}
+.note{padding:12px 16px;background:var(--warnbg);color:var(--warn);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer{background:#2b3442;color:#dfe5ee;padding-block:28px;font-size:15px}footer a{color:#fff}
+footer .w{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;align-items:center}
+</style></head><body>
+
+<style>
+.draft{background:var(--warnbg);color:var(--warn);font-size:14px;text-align:center;padding:6px 16px}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+header a{display:inline-flex;align-items:center;gap:12px;padding:12px 20px;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
+header img{height:34px;display:block;background:#fff;padding:3px 6px}
+nav{background:var(--bg)}nav i{font-style:normal;white-space:pre}
+nav a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap}
+nav a[aria-current]{color:var(--blue);font-weight:700}
+.jump{position:fixed;inset:auto 16px 16px;z-index:6;min-height:52px;border:0;background:var(--field);color:#fff;font-weight:700;box-shadow:0 4px 16px #0005}
+#docRes,#dlRes{scroll-margin-top:64px}
+@media(max-width:899.98px){
+nav{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}nav div{display:flex;justify-content:space-between;padding-inline:16px;max-width:560px}
+nav a{padding:0 4px;font-size:15px;border-bottom:3px solid transparent}nav a[aria-current]{border-color:var(--blue)}nav i{display:none}
+}
+@media(max-width:420px){nav div{padding-inline:12px}nav a{font-size:14px;padding:0 1px}}
+@media(min-width:900px){
+header{position:sticky;top:0;z-index:5;height:64px}header img{height:38px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr)}
+nav{border-right:1px solid var(--line)}nav div{position:sticky;top:64px;padding:20px 0}
+nav a{padding:0 24px;min-height:52px}nav a[aria-current]{background:var(--pick);box-shadow:inset 4px 0 var(--blue)}
+.w{padding-inline:32px}.jump{display:none}
+main{min-height:calc(100vh - 64px)}
+.two>.res:last-child:not(.chk){position:sticky;top:84px;max-height:calc(100vh - 104px);overflow-y:auto}
+}
+</style>
+<p class="draft">HR팀 검토용 여섯 번째 버전입니다. 직원에게 공개하지 않았습니다.</p>
+<header><a href="#home"><img src="data:image/png;base64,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" alt="엠즈씨드"><span>연말정산 지원센터</span></a></header>
+<div class="shell"><nav aria-label="메뉴"><div><a href="#home">홈</a><a href="#guide">따라 하기</a><a href="#docs">내 서류<i> 찾기</i></a><a href="#download">다운로드<i> 방법</i></a><a href="#changes"><i>올해 </i>바뀐 점</a><a href="#help"><i>오류 </i>해결<i>·문의</i></a></div></nav>
+
+<main>
+<section id="v-home">
+<style>
+.hero{background:var(--field);color:#fff;padding-block:clamp(28px,5vw,60px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px 48px;align-items:center}
+.hero h1{font-size:clamp(24px,2.8vw,34px);line-height:1.3;font-weight:700}
+.now{margin-top:20px;padding:14px 18px;background:#0f3a70;border:1px solid #4d7db8}
+.now b{display:block;font-size:19px;line-height:1.45}.now span{color:#d5e4f6;font-size:15px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.go .btn{border:0;background:#fff;color:#194e92;font-weight:700;min-height:56px;text-align:center}.go .btn:nth-child(n+3){background:var(--brownfill);color:#fff}
+.sched{background:var(--card);color:var(--ink);padding:22px 24px}
+.sched h2{font-size:20px;margin-bottom:8px}.sched ol{list-style:none;padding:0}
+.sched li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.sched time{white-space:nowrap;font-weight:700;color:var(--blue)}.sched li.on{background:var(--pick);margin-inline:-12px;padding-inline:12px}
+.must{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.must div{background:var(--card);border:1px solid var(--line);padding:18px 20px}.must b{display:block;color:var(--blue);font-size:18px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.steps a,.steps div{display:block;background:var(--card);border-top:2px solid var(--blue);padding:18px 20px;text-decoration:none;color:var(--ink)}
+.steps b{display:block;font-size:18px;color:var(--blue)}.steps span{font-size:15px;color:var(--sub)}
+.sec{padding-block:clamp(32px,5vw,56px)}
+@media(max-width:899.98px){.hero .w{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.must,.steps{grid-template-columns:minmax(0,1fr)}.sched{padding:18px 16px}.sched li{grid-template-columns:138px minmax(0,1fr);gap:4px 8px;font-size:15px}.go .btn{padding-inline:8px}}
+</style>
+<div class="hero"><div class="w"><div>
+<h1>2026년 귀속 연말정산 가이드! 순서대로 따라해주세요</h1>
+<div class="now" aria-live="polite"><b id="nowT"></b><span id="nowS"></span></div>
+<div class="go"><a class="btn" href="#guide" data-go="1">처음부터 따라 하기</a><a class="btn" href="#docs">내가 낼 서류 찾기</a><a class="btn" href="#download">홈택스 자료 받는 방법</a><a class="btn" href="#help">잘못 눌렀거나 오류가 나요</a></div>
+</div><div class="sched"><h2>일정</h2><ol id="sched"></ol></div></div></div>
+<div class="w sec"><h2>꼭 알아둘 것 4가지</h2><div class="must">
+<div><b>PC의 Edge에서만 입력</b>e-HR 입력은 PC의 Edge에서 IE 모드로만 가능합니다. 휴대폰으로는 이 안내를 보고, 입력은 PC에서 해주세요.</div>
+<div><b>마감 이후 입력 불가</b>마감일자 이후에는 입력할 수 없고, 미입력 시 기본 공제만 적용됩니다.</div>
+<div><b>가족 중복 공제 주의</b>가족을 중복 공제하면 수정신고와 가산세 대상이 됩니다.</div>
+<div><b>주택 설문 필수</b>주택 설문을 하지 않으면 서류를 내도 주택 공제가 반영되지 않습니다.</div></div></div>
+<div class="w" style="padding-bottom:56px"><h2>이 순서로 진행하세요</h2><div class="steps">
+<a href="#download"><b>1. 자료 받기</b><span>홈택스에서 PDF를 내려받습니다.</span></a>
+<a href="#guide" data-go="3"><b>2. e-HR 입력</b><span>PDF를 올리고, 없는 자료는 직접 입력합니다.</span></a>
+<a href="#guide" data-go="4"><b>3. 점검 후 본인확정</b><span>확정하면 직접 수정할 수 없습니다.</span></a>
+<a href="#docs"><b>4. 서류 제출</b><span>해당하는 사람만 서명해서 냅니다.</span></a></div></div>
+</section>
+
+<section id="v-guide" hidden>
+<style>
+.gd{padding-block:20px 48px;max-width:1480px}#v-guide .ttl .w{max-width:1480px}
+.bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.bar button{border:0;border-top:5px solid var(--line);background:none;padding:8px 2px 6px;min-height:46px;font-size:14px;line-height:1.35;color:var(--sub);text-align:left}
+.bar .past{border-color:var(--blue)}.bar [aria-current]{border-color:var(--blue);color:var(--blue);font-weight:700}
+.car{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:12px;align-items:start}
+.arr{position:sticky;top:42vh;margin-top:130px;height:96px;border:0;background:var(--field);color:#fff;font-size:30px;line-height:1}.arr:disabled{background:var(--line);color:var(--sub);cursor:default}
+.view{min-height:300px;background:var(--card);border:1px solid var(--line);touch-action:pan-y;overflow:auto}
+.view .shot{display:block;width:100%;padding:8px;border:0;background:#fff;cursor:zoom-in}.view img{display:block;width:100%;height:auto;max-height:max(480px,calc(100vh - 200px));object-fit:contain}
+.view .txt{padding:28px 32px}.txt h3{margin:20px 0 8px}.txt h3:first-child{margin-top:0}.txt td,.txt th{text-align:left}.txt .how{margin-top:0}.txt details{margin:16px 0 0}.txt details>div{padding:0 20px 20px}
+.cap{margin:12px 72px 0;min-height:190px}.hd{margin:0 72px 12px}.hd .k{color:var(--blue);font-weight:700}.hd h2{font-size:24px}#v-guide .ttl{padding-block:16px}#v-guide .ttl h2{font-size:22px}#v-guide .ttl p{margin-top:2px;font-size:15px}.cap ol{list-style:none;padding:0}.cap li{display:flex;gap:10px;padding:3px 0}.cap li>b{flex:none;width:24px;height:24px;line-height:24px;margin-top:1px;border-radius:50%;text-align:center;background:#c62828;color:#fff;font-size:14px}
+.cap .tip{margin-top:10px}.cap .yr{margin-top:10px;font-size:14px;color:var(--sub)}
+.sl{animation:sl .22s ease-out}@keyframes sl{from{opacity:.2;transform:translateX(var(--d,40px))}}
+dialog{border:0;padding:0;background:#fff;color:#1f2329;width:min(2000px,98vw);max-width:none;max-height:94vh}dialog::backdrop{background:#000b}
+#zoom div{overflow:auto;max-height:calc(94vh - 56px)}#zoom img{display:block;width:100%;min-width:1400px}#zoom button{position:sticky;top:0;width:100%;min-height:52px;border:0;background:#194e92;color:#fff;font-weight:700}
+@media(max-width:899.98px){
+.gd{padding-top:14px}.bar button{font-size:0;min-height:30px;padding:4px 0;text-align:center}.bar button::before{content:attr(data-n);font-size:14px}
+.car{grid-template-columns:1fr auto 1fr;gap:10px}.view{grid-column:1/-1;grid-row:1;min-height:0}.view .txt{padding:20px 16px}
+.arr{position:static;margin:0;height:52px;grid-row:2}#gn{grid-column:3}.pos{grid-row:2;grid-column:2;align-self:center}.hd{margin:0 0 10px}.hd h2{font-size:21px}.cap{margin:14px 0 0;min-height:0}}
+@media(min-width:900px){.car{position:relative}.pos{position:absolute;right:72px;top:-36px}}
+.pos{color:var(--sub);font-size:15px;white-space:nowrap}
+.ex{max-width:560px;margin:14px 0 0!important}.ex summary{font-weight:500;color:var(--blue);min-height:48px;padding:11px 16px}
+.exb{padding:0 16px 16px}.pp{position:relative;overflow:hidden;background:#fff;color:#1f2329;border:1px solid #b9c0ca;padding:20px 16px;font-size:14px;color-scheme:light}
+.pp::after{content:"예시";position:absolute;inset:0;display:grid;place-items:center;font-size:88px;font-weight:700;color:#194e92;opacity:.09;transform:rotate(-20deg);pointer-events:none}
+.pp h4{margin:0 0 12px;font-size:17px;text-align:center}.pp table{background:none;margin:0 0 10px}.pp th,.pp td{border-color:#b9c0ca;padding:7px 8px;text-align:left;font-size:14px}
+.pp tbody th,.pp thead th{background:#f0f2f5;color:#1f2329;font-weight:500}
+.mk{display:inline-block;width:21px;height:21px;line-height:21px;border-radius:50%;text-align:center;background:#b3261e;color:#fff;font-size:13px;font-weight:700;margin-left:6px}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pg div{border:1px solid #b9c0ca;padding:10px 8px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}.pg i{font-style:normal;border-top:1px solid #1f2329;padding-top:4px;font-size:13px}
+.kn{list-style:none;padding:0;margin-top:12px;font-size:15px}.kn li{border:0!important;padding:4px 0!important;display:flex;gap:10px}.kn .mk{flex:none;margin:2px 0 0}
+</style>
+<div class="ttl"><div class="w"><h2>따라 하기</h2><p>화살표를 누르거나 옆으로 밀어 한 장씩 따라 하세요. 화면을 누르면 크게 보입니다.</p></div></div>
+<div class="w gd"><div class="bar" id="bar"></div>
+<div class="hd" id="hd" aria-live="polite"></div>
+<div class="car" id="car"><button class="arr" id="gp" aria-label="이전 화면">&#8592;</button><div class="view" id="view"></div><button class="arr" id="gn" aria-label="다음 화면">&#8594;</button><span class="pos" id="pos"></span></div>
+<div class="cap" id="cap"></div></div>
+
+</section>
+
+<section id="v-docs" hidden>
+<style>
+.ttl{background:var(--card);border-bottom:1px solid var(--line);padding-block:32px}.ttl p{color:var(--sub);margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start;padding-block:28px 48px}
+.q{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:10px 14px;text-align:left;background:var(--card);border:1px solid var(--line)}
+.opt::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--sub)}
+.opt[aria-pressed=true],.opt[aria-checked=true]{background:var(--pick);border-color:var(--blue);font-weight:500}
+.opt[aria-pressed=true]::before,.opt[aria-checked=true]::before{border-color:var(--field);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3.5 3.5L13 5' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E")}
+.opt[role=radio]::before{border-radius:50%}
+.sub{display:grid;gap:8px;margin-left:28px}@media(min-width:1180px){#qs,.sub{grid-template-columns:repeat(2,minmax(0,1fr))}#qs .open,.sub{grid-column:1/-1}#v-docs .two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.res{border-top:3px solid var(--blue)}.res h2{font-size:22px}
+.res>p{margin-top:6px}.dl{list-style:none;padding:0;margin-top:14px}
+.new{list-style:none;padding:12px 16px;margin-top:14px;background:var(--pick);font-size:15px}.new b{color:var(--blue)}.new li+li{margin-top:6px}
+.dl li{border-top:1px solid var(--line);padding:14px 0}.dl h3{margin-bottom:4px}
+.dl p{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;font-size:15px}.dl p span{color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+details{background:var(--card);border:1px solid var(--line);margin-bottom:48px}summary{padding:16px 20px;font-weight:700;cursor:pointer;min-height:52px}
+details .dl{margin:0;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+@media(max-width:899.98px){.two,details .dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="ttl"><div class="w"><h2>내 서류 찾기</h2><p>해당하는 상황을 모두 눌러주세요. 누른 내용은 저장하지 않고, 창을 닫으면 사라집니다.</p></div></div>
+<div class="w"><div class="two"><div><h3>나는 어디에 해당하나요?</h3><div class="q" id="qs"></div></div>
+<div class="card res" id="docRes" aria-live="polite"></div></div>
+<details><summary id="allT"></summary><ul class="dl" id="all"></ul></details></div>
+</section>
+
+<section id="v-download" hidden>
+<style>
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.cal button{min-height:58px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:17px}
+.cal button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.how{padding-left:22px;margin-top:14px}.how li{padding:5px 0}.how li::marker{font-weight:700;color:var(--blue)}
+.mo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px}
+.mo span{text-align:center;padding:6px 0;font-size:14px;border:1px dashed var(--line);color:var(--sub);text-decoration:line-through}.mo .y{background:var(--pick);border:1px solid var(--blue);color:var(--blue);font-weight:700;text-decoration:none}
+.res .note{margin-top:14px}.egh{display:flex;justify-content:space-between;align-items:center;gap:12px}.egh .pri{flex:none;min-height:48px}
+.rem{display:block;width:100%;margin-top:14px;padding:12px 16px;min-height:48px;text-align:left;border:2px solid var(--r);background:var(--rb);color:var(--r)}
+:root{--r:light-dark(#b3261e,#ff9d94);--rb:light-dark(#fdeeed,#3a1c1b)}
+#egd .mo{margin:16px 0;gap:6px}#egd .mo span{padding:10px 0;font-size:15px}
+#ask,#egd{width:min(520px,92vw);padding:28px;background:var(--card);color:var(--ink);border-top:8px solid var(--field)}#ask h2,#egd h2{font-size:23px;outline:0}#ask p,#egd p{margin-top:8px}
+.ab{display:grid;gap:8px;margin-top:20px}.pri{min-height:52px;padding:8px 20px;border:0;background:var(--field);color:#fff;font-weight:700}
+.m2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.m2 table{margin:0}.m2 .how{margin-top:0}.m2 .ab{margin-top:12px}.lk{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.sm{margin-top:10px;font-size:14px;color:var(--sub)}.nx2{padding-left:22px}@media(max-width:760px){.m2{grid-template-columns:minmax(0,1fr);gap:20px}}
+#pre{max-width:640px!important}.pl{list-style:none;padding:0;margin:0;counter-reset:n}.pl li{counter-increment:n;display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pl li::before{content:counter(n);flex:none;width:28px;height:28px;line-height:28px;text-align:center;background:#b3261e;color:#fff;font-weight:700;font-size:15px}.pl b{color:var(--r)}
+#must,#mort,#pre{width:min(1080px,94vw);background:var(--card);color:var(--ink);border-top:8px solid var(--r);overflow:auto}
+.mh{padding:24px 28px 18px;background:var(--rb)}.mh h2{font-size:26px;color:var(--r);outline:0}.mh p{margin-top:6px}.mh p b{color:var(--r)}
+.mb{padding:20px 28px 0}.mb h3{margin-bottom:12px}.dc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dc>div{border:2px solid var(--line);padding:14px;display:flex;flex-direction:column}.dc .good{border-color:var(--blue)}
+.dc .t{display:flex;gap:10px;align-items:flex-start;min-height:52px;font-weight:700;line-height:1.45}.dc .t i{flex:none;font-style:normal;padding:0 8px;background:#b3261e;color:#fff;font-size:14px;line-height:24px}.dc .good i{background:#194e92}
+.dc img,.dc .led{width:100%;height:170px;object-fit:contain;object-position:top;background:#fff;border:1px solid var(--line);margin:10px 0}.dc p{font-size:15px}
+.led{position:relative;overflow:hidden;color:#1f2329;padding:8px;font-size:11px;line-height:1.3;color-scheme:light}.led b{display:block;text-align:center;font-size:13px;margin-bottom:6px}.led table{background:none}.led td,.led th{padding:2px 3px;font-size:11px;border-color:#9aa1ab;background:none!important;color:#1f2329!important;font-weight:400}
+.mf{position:sticky;bottom:0;padding:16px 28px 22px;background:var(--card)}.mf button{width:100%;min-height:52px;border:0;background:var(--field);color:#fff;font-weight:700}
+@media(max-width:760px){.mh{padding:18px 18px 14px}.mh h2{font-size:21px}.mb{padding:16px 18px 0}.mf{padding:12px 18px 16px}.dc{grid-template-columns:minmax(0,1fr)}.dc .t{min-height:0}.dc img,.dc .led{height:150px}}
+</style>
+<div class="ttl"><div class="w"><h2>다운로드 방법</h2><p>질문에 답하고 일한 달을 누르면 홈택스에서 받는 방법이 나옵니다.</p></div></div>
+<div class="w two"><div>
+<h3 id="jq">2026년에 다른 회사에서 급여를 받은 적이 있나요?</h3><div class="q" id="job" role="radiogroup" aria-labelledby="jq"></div>
+<button id="prev" class="rem" hidden><b>근로소득 원천징수영수증</b>이 꼭 필요합니다. 서류 다시 확인하기</button>
+<div id="calBox" style="margin-top:28px"><div class="egh"><div><h3>일을 한 월 전체를 모두 눌러주세요</h3><p style="color:var(--sub);font-size:15px">하루라도 일했다면 그 달도 눌러주세요.</p></div><button class="pri" id="ego">예시 보기</button></div><div class="cal" id="cal"></div>
+<div class="row"><button class="btn" id="mAll">전체 선택</button><button class="btn" id="mNone">지우기</button></div></div></div>
+<div class="card res" id="dlRes" aria-live="polite"></div></div>
+</section>
+
+
+<section id="v-changes" hidden>
+<style>
+.chg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-block:28px 40px}
+.chg .card{padding:20px 22px}.chg h3{color:var(--blue)}.chg p{margin-top:6px}.chg p+p{color:var(--sub);font-size:15px}
+.tb{padding-bottom:36px}.tb h2{font-size:22px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card)}th,td{border:1px solid var(--line);padding:11px 12px;text-align:center}
+thead th{background:var(--field);color:#fff;font-weight:500}tbody th{background:var(--pick);font-weight:700}.l td{text-align:left}
+.tb p{margin-top:10px;font-size:15px;color:var(--sub)}
+@media(max-width:899.98px){.chg{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){th,td{padding:9px 5px;font-size:14px}}
+</style>
+<div class="ttl"><div class="w"><h2>올해 바뀐 점</h2><p>2026년 귀속 연말정산부터 달라지는 내용입니다. 해당하는 항목을 확인해주세요.</p></div></div>
+<div class="w"><div class="chg">
+<div class="card"><h3>신용카드 공제 한도</h3><p>자녀 수에 따라 한도가 늘어납니다. 금액은 아래 표를 봐주세요.</p><p>20세 이하이고 소득 100만 원 이하인 자녀 <span class="tbd">근거 확인 중</span></p></div>
+<div class="card" id="x-edu"><h3>예체능 학원비</h3><p>초등 2학년 이하 또는 9세 미만 자녀의 학원비도 15% 공제됩니다.</p><p>교과 학원은 제외합니다. 다른 교육비와 합쳐 1인당 연 300만 원 한도 <span class="tbd">근거 확인 중</span></p></div>
+<div class="card" id="x-univ"><h3>대학생 자녀 교육비</h3><p>자녀 소득과 관계없이 15% 공제됩니다.</p><p>1인당 연 900만 원 한도입니다. 자녀를 기본공제받는 것은 종전대로 소득 100만 원 이하만 가능합니다.</p></div>
+<div class="card" id="x-rent"><h3>주말부부 월세</h3><p>부부가 각각 공제받을 수 있습니다.</p><p>서로 다른 시·군·구에 살고, 무주택이며, 각자 총급여 8,000만 원 이하여야 합니다. 부부 합산 연 1,000만 원 한도입니다.</p></div>
+<div class="card" id="x-rent3"><h3>다자녀 가구 월세</h3><p>자녀 등이 3명 이상이면 대상 주택의 면적 기준이 넓어집니다. 아래 표를 봐주세요.</p><p>기본공제 대상인 자녀(입양자, 위탁아동 포함)와 손자녀를 셉니다.</p></div>
+<div class="card" id="x-kid"><h3>자녀세액공제</h3><p>8세 이상에서 9세 이상으로 바뀌었습니다.</p><p>2017년생은 올해 9세가 되지만 13세가 되기 전까지 아동수당을 받으므로 이번 공제 대상이 아닙니다.</p></div></div>
+<div class="tb"><h2>신용카드 공제 한도</h2><table><thead><tr><th>총급여</th><th>자녀 없음</th><th>자녀 1명</th><th>자녀 2명 이상</th></tr></thead><tbody><tr><th>7,000만 원 이하</th><td>300만 원</td><td>350만 원</td><td>400만 원</td></tr><tr><th>7,000만 원 초과</th><td>250만 원</td><td>275만 원</td><td>300만 원</td></tr></tbody></table>
+<p>전통시장, 대중교통, 도서공연 등은 추가로 공제됩니다. 한도는 7,000만 원 이하 300만 원, 초과 200만 원이며 종전과 같습니다. 7,000만 원 초과자는 도서공연 등이 제외됩니다. <span class="tbd">근거 확인 중</span></p></div>
+<div class="tb"><h2>월세 세액공제 요건</h2><table class="l"><thead><tr><th style="width:34%">구분</th><th>요건</th></tr></thead><tbody><tr><th>세대주의 배우자</th><td>세대주와 주소지가 서로 다른 시·군·구(임대차계약서와 등본 주소 기준). 배우자와 함께 사는 양가 직계존비속과 형제자매도 무주택</td></tr><tr><th>자녀 등 3명 이상</th><td>주택면적 100㎡ 이하 또는 기준시가 4억 원 이하</td></tr><tr><th>그 외(종전과 동일)</th><td>85㎡(수도권 및 도시지역 외 100㎡) 이하 또는 기준시가 4억 원 이하</td></tr></tbody></table>
+<p>소득 100만 원은 연간 소득금액 기준이며, 근로소득만 있으면 총급여 500만 원까지입니다.</p><p>간소화 자료에 나오지 않는 교육비는 증빙서류를 따로 내주세요. <a href="#docs">내 서류 찾기</a></p>
+<p>기준: HR팀 안내문, <a href="https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780">국세청 2026.12.16 자료</a></p></div></div>
+</section>
+<section id="v-help" hidden>
+<style>
+.faq{padding-block:28px 48px}.faq>*{max-width:860px}.faq h3{margin:28px 0 10px}.faq h3:first-child{margin-top:0}
+.faq details{margin:0 0 8px}.faq summary{font-weight:500}.faq details[open] summary{color:var(--blue);font-weight:700}.faq details p{padding:0 20px 18px}
+.faq .note{margin-top:12px}
+</style>
+<div class="ttl"><div class="w"><h2>오류 해결·문의</h2><p>해당하는 상황을 누르면 해결 방법이 나옵니다. 해결되지 않으면 맨 아래 문의처를 봐주세요.</p></div></div>
+<div class="w faq"><h3>본인확정과 마감</h3><details><summary>본인확정을 눌렀는데 잘못 입력했어요</summary><p>HR팀에 사유와 함께 바로 메일을 보내주세요. HR팀이 확정을 취소하면 내용을 고치고 본인확정을 다시 눌러야 합니다. 취소할 수 있는 기한 <span class="tbd">확인 중</span></p></details><details><summary>입력 기간을 놓쳤어요</summary><p>마감 이후에는 입력할 수 없고 기본 공제만 적용됩니다. 빠진 공제는 5월 종합소득세 신고 때 직접 반영할 수 있습니다.</p></details><h3>PDF와 금액 오류</h3><details><summary>PDF가 e-HR에 올라가지 않아요</summary><p>PC의 Edge에서 IE 모드로 접속했는지, PDF에 비밀번호가 없는지 확인해주세요. 비밀번호 칸은 비워둡니다. 그래도 안 되면 화면 캡처와 함께 HR팀에 메일을 보내주세요.</p></details><details><summary>PDF를 올렸는데 금액이 보이지 않아요</summary><p>Step.05에서 소득공제자료 전체 반영을 눌러주세요. PDF를 올리기만 하면 금액이 반영되지 않습니다. 부양가족을 수정했다면 한 번 더 눌러주세요.</p></details><details><summary>월세가 e-HR에 보이지 않아요</summary><p>월세는 자동으로 올라가지 않습니다. Step.06에서 직접 입력해주세요.</p></details><details><summary>건강보험료가 간소화 금액과 달라요</summary><p>회사가 정산한 금액으로 자동 반영되므로 고치지 않아도 됩니다. 고용보험과 국민연금도 같습니다.</p></details><details><summary>Chrome에서 입력해도 되나요?</summary><p>안 됩니다. PC의 Edge에서 IE 모드로 접속해주세요.</p></details><h3>전 직장과 공제</h3><details><summary>전 직장 원천징수영수증을 아직 못 받았어요</summary><p>전 직장에 바로 요청하고, 늦어질 것 같으면 HR팀에 따로 연락해주세요. 이번에 합치지 못한 소득은 5월 종합소득세 신고 때 꼭 합쳐서 신고해야 합니다.</p></details><details><summary>전 직장에서 사업소득을 받았어요</summary><p>회사 연말정산 대상이 아닙니다. 5월 종합소득세 신고 때 직접 신고해주세요.</p></details><details><summary>국세청 PDF에 주택담보대출 이자가 있는데 모두 공제되나요?</summary><p>아닙니다. 집을 산 당시 기준시가가 기준을 넘으면 PDF에 있어도 공제받을 수 없습니다. <button id="mo3" class="rem" data-mort="1" style="font-weight:700">집 가격 확인하기</button></p></details><details><summary>기부금은 어떤 서류를 내나요?</summary><p>국세청 PDF에 있으면 내지 않습니다. PDF에 없으면 기부금 명세서와 기부금영수증을 내고, 종교단체 기부금은 법인설립허가증 또는 소속증명서도 냅니다. 세부 기준 <span class="tbd">확인 중</span></p></details><details><summary>실손보험금을 받았어요</summary><p>받은 실손보험금은 의료비 공제 금액에서 빼야 합니다. e-HR 입력 방법 <span class="tbd">확인 중</span></p></details><details><summary>중도입사했어요. 월세는 얼마를 입력하나요?</summary><p>전 직장이 없다면 입사일부터 12월 31일까지 낸 월세를 입력합니다. 3월 1일에 입사했고 월세가 10만 원이면 100만 원입니다. 올해 기준 <span class="tbd">확인 중</span></p></details><h3>문의하기</h3><table class="l"><thead><tr><th style="width:45%">궁금한 내용</th><th>물어볼 곳</th></tr></thead><tbody><tr><th>e-HR 입력, 서류 제출, 결과 금액</th><td>HR팀 메일. 담당자 2명에게 함께 보내주세요. <span class="tbd">주소는 공개 전에 넣습니다</span></td></tr><tr><th>공제가 되는지, 세법 해석</th><td>국세상담센터 126</td></tr></tbody></table><p class="note">HR팀에 메일을 보낼 때는 사번, 이름, 해당 단계, 화면 캡처를 넣어주세요. 주민등록번호는 가려주세요.</p></div>
+</section>
+</main></div>
+<style>
+#fab{position:fixed;right:20px;bottom:20px;z-index:8;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 20px;border:2px solid #fff;border-radius:28px;background:var(--field);color:#fff;font-weight:700;box-shadow:0 4px 18px #0006}
+#fab svg{width:24px;height:24px}#bot{position:fixed;right:20px;bottom:20px;z-index:9;width:400px;height:min(640px,calc(100vh - 40px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 40px #0007}
+.bh{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;background:var(--field);color:#fff}.bh b{flex:1;font-size:17px;outline:0}.bh button{min-width:44px;min-height:44px;border:0;background:none;color:#fff;font-size:15px}
+#log{flex:1;overflow-y:auto;padding:16px;background:var(--soft);display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+#log .b,#log .u{padding:12px 14px;max-width:92%;font-size:15px}#log .b{background:var(--card);border:1px solid var(--line);align-self:flex-start}#log .u{background:var(--field);color:#fff;align-self:flex-end}
+#log .b h4{margin:0 0 4px;font-size:15px;color:var(--blue)}#log .m{margin-top:8px;font-size:13px;color:var(--sub)}#log .tbd{margin-top:8px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ch button,.ch a{min-height:40px;padding:6px 12px;border:1px solid var(--blue);background:var(--card);color:var(--blue);font-size:14px;text-align:left;text-decoration:none;display:inline-flex;align-items:center}.ch .f{background:var(--field);border-color:var(--field);color:#fff}
+#bf{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}#bi{flex:1;min-height:48px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--sub);border-radius:0}#bf button{min-width:64px;border:0;background:var(--field);color:#fff;font-weight:700}
+footer{padding-bottom:96px}
+@media(max-width:899.98px){#fab{right:16px;bottom:16px;padding:0;width:56px;justify-content:center}#fab span{display:none}.jump{right:84px}}
+@media(max-width:520px){#bot{inset:0;width:auto;height:100dvh;border:0}}
+@media print{#fab,#bot{display:none}}
+</style>
+<button id="fab" aria-expanded="false" aria-controls="bot" aria-label="연말정산 도우미 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>궁금한 점 찾기</span></button>
+<section id="bot" role="dialog" aria-labelledby="bt" hidden><div class="bh"><b id="bt" tabindex="-1">연말정산 도우미</b><button id="bhome">처음으로</button><button id="bx" aria-label="닫기">닫기</button></div><div id="log" role="log" aria-live="polite"></div>
+<form id="bf"><input id="bi" autocomplete="off" maxlength="60" aria-label="궁금한 내용" placeholder="예: 월세, 본인확정 취소"><button>찾기</button></form></section>
+<dialog id="mort" class="big" aria-labelledby="mot"><div class="mh"><h2 id="mot" tabindex="-1" autofocus>국세청 PDF에 있어도 공제가 안 될 수 있습니다</h2>
+<p>홈택스는 주택담보대출 이자를 <b>집 가격과 관계없이</b> 보여줍니다. 집을 산 당시 기준시가가 아래 금액을 넘으면 공제받을 수 없습니다.</p></div>
+<div class="mb"><div class="m2"><div><h3>집을 산 때에 따라 기준이 다릅니다</h3><table><thead><tr><th>집을 산 때</th><th>당시 기준시가</th></tr></thead><tbody><tr><th>2024년 1월 1일부터</th><td><b>6억 원 이하</b></td></tr><tr><th>2019년~2023년</th><td><b>5억 원 이하</b></td></tr><tr><th>2014년~2018년</th><td><b>4억 원 이하</b></td></tr><tr><th>2013년까지</th><td>HR팀에 문의</td></tr></tbody></table>
+<p class="sm">집을 산 때와 대출받은 때가 서로 다른 칸이면 HR팀에 문의해주세요.</p></div>
+<div><h3>집 가격 확인하기</h3><ol class="how"><li>아래에서 집 종류를 누릅니다.</li><li>주소를 찾아 <b>집을 산 당시</b> 가격을 봅니다. 올해 가격이나 매매가가 아닙니다.</li><li>표의 기준 금액과 비교합니다.</li></ol>
+<div class="ab"><a class="pri lk" href="https://www.realtyprice.kr/notice/town/siteLink.htm" target="_blank" rel="noopener">아파트, 연립, 다세대 가격 보기</a><a class="btn" href="https://www.realtyprice.kr/notice/nf/nfCommon.htm?page_gbn=hpi_search" target="_blank" rel="noopener">단독, 다가구 가격 보기</a></div>
+<p class="sm">국토교통부 부동산공시가격알리미로 연결됩니다. 새로 지은 집이라 산 당시 가격이 없으면, 대출받은 뒤 처음 공시된 가격을 봅니다.</p></div></div>
+<h3 style="margin-top:20px">이런 경우도 공제받을 수 없습니다</h3><ul class="nx2"><li>12월 31일에 세대 전체가 집을 2채 이상 갖고 있는 경우</li><li>집 주인과 대출받은 사람이 다른 경우</li><li>소유권 등기일부터 3개월이 지나 대출받은 경우. 대출을 갈아탔거나 넘겨받았다면 HR팀에 문의해주세요.</li></ul>
+<p class="note" style="margin-top:16px"><b>공제 대상이 아니라면</b> e-HR Step.05에서 장기주택저당차입금 자료를 삭제한 뒤 소득공제자료전체반영을 눌러주세요.</p></div>
+<div class="mf"><button id="mox">확인했어요</button></div></dialog>
+<dialog id="egd" aria-labelledby="et"><h2 id="et" tabindex="-1" autofocus>이렇게 눌러주세요</h2><div id="eg"></div><div class="ab"><button class="pri" id="egx">닫고 일한 달 고르기</button></div></dialog>
+<dialog id="pre" aria-labelledby="prt"><div class="mh"><h2 id="prt" tabindex="-1" autofocus>본인확정을 누르기 전에 확인해주세요</h2><p>확정하면 <b>직접 수정할 수 없습니다.</b> 작년에도 확정한 뒤 취소를 요청한 경우가 여러 건 있었습니다.</p></div><div class="mb"><ol class="pl"><li><span>주택 공제를 받는다면 <b>주택 설문</b>을 마쳤나요?</span></li><li><span>주택담보대출 이자가 있다면 집을 산 당시 <b>집 가격</b>을 확인했나요?</span></li><li><span>PDF를 올린 뒤 <b>소득공제자료전체반영</b>까지 눌렀나요?</span></li><li><span>부양가족이 <b>다른 가족과 겹치지</b> 않나요?</span></li><li><span>전 직장이 있다면 <b>전 직장 소득</b>을 입력했나요?</span></li><li><span>월세 공제를 받는다면 <b>월세를 직접</b> 입력했나요?</span></li><li><span>Step.07에서 <b>예상 세액</b>을 확인했나요?</span></li></ol></div><div class="mf"><button id="prx">모두 확인했어요</button></div></dialog>
+<dialog id="ask" aria-labelledby="at"><h2 id="at" tabindex="-1" autofocus>어떻게 다운받는지 먼저 확인해주세요!</h2>
+<p>2026년에 일한 달에 따라 홈택스에서 받는 방법이 다릅니다. 일한 달을 누르면 내 방법이 나옵니다.</p>
+<div class="ab"><button class="pri" id="ago">확인하러 가기</button><button class="btn" id="aok">이미 확인했어요</button></div></dialog>
+<dialog id="must" aria-labelledby="mt"><div class="mh"><h2 id="mt" tabindex="-1" autofocus>근로소득 원천징수영수증을 준비하셨나요?</h2>
+<p>다른 회사에서 급여를 받았다면 <b>꼭 내야 하는 서류</b>입니다. 아직 없다면 전 직장에 바로 요청하고, 늦어질 것 같으면 HR팀에 따로 연락해주세요.</p></div>
+<div class="mb"><h3>받은 서류의 제목을 확인해주세요</h3><div class="dc">
+<div class="good"><div class="t"><i>맞아요</i>근로소득 원천징수영수증</div><img src="img/m10.webp" alt="근로소득 원천징수영수증 예시. 위쪽에 근로소득 원천징수영수증이라고 적혀 있습니다."><p>이 서류를 내면 됩니다.</p></div>
+<div><div class="t"><i>아니에요</i>소득자별 근로소득 원천징수부</div><div class="led" role="img" aria-label="소득자별 근로소득 원천징수부를 간단히 그린 예시"><b>소득자별 근로소득 원천징수부</b><table><tbody><tr><td>월</td><td>급여</td><td>상여</td><td>소득세</td><td>지방소득세</td></tr><tr><td>1</td><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>2</td><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>3</td><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>4</td><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>5</td><td>&nbsp;</td><td></td><td></td><td></td></tr></tbody></table></div><p>회사가 보관하는 월별 기록입니다. 전 직장에 원천징수영수증으로 다시 요청해주세요.</p></div>
+<div><div class="t"><i>아니에요</i>사업소득 원천징수영수증</div><img src="img/biz.webp" alt="사업소득 원천징수영수증 예시. 위쪽에 거주자의 사업소득 원천징수영수증이라고 적혀 있습니다."><p>개인사업자(프리랜서)로 받은 소득입니다. 소득자별 사업소득 원천징수부도 같습니다. 회사 연말정산에 넣지 않으니 5월 종합소득세 신고 때 직접 신고해주세요. 이 서류만 받았다면 <b>없어요</b>를 골라주세요.</p></div>
+</div></div><div class="mf"><button id="mx">확인했어요. 일한 달 고르기</button></div></dialog>
+<dialog id="zoom"><button id="zx">닫기</button><div><img id="zi" alt=""></div></dialog>
+<button class="jump" id="jump" hidden></button>
+<footer><div class="w"><span>공제 여부와 세법 해석: 국세상담센터 126</span><span>HR팀 문의처: 공개 전에 넣습니다</span><span>최종 수정일: 2026.12.23</span><button class="btn" id="wipe">고른 내용 모두 지우기</button></div></footer>
+
+<script src="config.js"></script>
+<script>
+{
+/* ===== 확정되면 여기만 고치면 됩니다. tbd: true 이면 '확정 전'으로 표시됩니다 ===== */
+const PLAN=[
+ {from:'2027-01-15',to:'2027-01-15',date:'1.15(금)',name:'홈택스 간소화 서비스 개통'},
+ {from:'2027-01-20',to:'2027-01-25',date:'1.20(수)~1.25(월)',name:'e-HR 공제자료 입력'},
+ {from:'2027-01-26',to:'2027-01-26',date:'1.26(화)까지',name:'증빙서류 제출',tbd:true},
+ {date:'미정',name:'최종 결과 확인 및 수정',tbd:true},
+ {date:'미정',name:'급여 반영',tbd:true}];
+const PHASE=[ // 이 날짜 전까지 보일 문구
+ ['2027-01-15','지금은 준비 기간입니다','1월 15일에 홈택스 간소화 서비스가 열립니다. 부양가족을 누가 공제받을지 먼저 정해주세요.'],
+ ['2027-01-20','홈택스 자료를 받을 수 있습니다','e-HR 입력은 1월 20일부터 시작합니다.'],
+ ['2027-01-26','지금은 e-HR 입력 기간입니다. 1월 25일까지','입력을 마친 뒤 본인확정까지 눌러주세요.'],
+ ['2027-01-27','입력이 마감되었습니다. 서류를 내주세요','제출 대상인지 내 서류 찾기에서 확인해주세요.'],
+ ['9999-12-31','HR팀이 자료를 검토하고 있습니다','결과 확인 일정이 정해지면 안내합니다.']];
+
+const D={ // 서류: 이름, 누가, 발급처(''=확인 중), 꼭 보여야 하는 부분
+1:['소득공제 신고서와 명세서','서류 제출 대상자 전원','e-HR Step.07','모든 페이지의 자필 서명'],
+2:['주민등록표등본','부양가족, 주택, 월세 공제','정부24','주소, 세대주와의 관계'],
+3:['가족관계증명서','따로 사는 부양가족이 있는 경우','전자가족관계등록시스템','본인과 가족의 관계'],
+4:['입양관계증명서류','입양 자녀 공제','전자가족관계등록시스템','입양 관계'],
+5:['수급자증명서','기초수급자 공제','정부24','수급자 이름'],
+6:['가정위탁보호확인서','위탁아동 공제','','위탁 기간'],
+7:['장애인증명서','장애인 공제','정부24, 중증환자는 치료받는 병원','장애 기간, 발급기관 확인'],
+8:['발달재활서비스 이용증명서','해당 장애아동 공제','','아동 이름, 이용 사실'],
+9:['혼인관계증명서','혼인세액공제','전자가족관계등록시스템','혼인신고일'],
+10:['전 직장 근로소득 원천징수영수증','2026년에 이직한 직원','전 직장','근무 기간, 급여, 결정세액, 비과세'],
+11:['건물등기부등본','장기주택저당차입금','','소유자, 취득일, 근저당 설정일'],
+12:['개별·공동주택가격확인서','장기주택저당차입금','정부24. 가격 조회는 부동산공시가격알리미','주택 주소, 집을 산 당시 가격'],
+13:['대출계약서 사본(기존, 신규)','대환 또는 상환기간 연장','대출 금융기관','차입일, 상환 기간, 금액'],
+14:['분양권계약서 사본','분양권 보유자','본인 보관','계약자, 계약일, 금액'],
+15:['임대차계약서 사본','월세 공제','본인 보관','계약자, 주소, 기간, 월세액'],
+16:['계좌이체영수증','월세 공제','이체한 은행','보낸 사람, 받는 사람, 날짜, 금액'],
+17:['의료비영수증(안경 등)','안경, 콘택트렌즈','구입처','의료기기명, 사용자, 금액'],
+18:['보청기·장애인 보장구 영수증','해당 구입자','구입처','품목, 사용자, 금액'],
+19:['난임시술 의료비 지출영수증','난임시술비 공제','시술 의료기관','난임시술비 구분, 금액'],
+20:['교육비 납입증명서','PDF에 없는 학원비, 교복 등','학원 등 납입한 곳','학생 이름, 납입 기간, 금액'],
+21:['기부금 명세서','PDF에 없는 기부금','e-HR에서 출력','기부처, 기부 유형, 금액'],
+22:['출자 등 소득공제신청서','투자조합 출자자','','신청인, 출자액, 서명'],
+23:['출자투자확인서','투자조합 출자자','','투자자, 투자일, 금액'],
+24:['주택청약 납입증명서','PDF에 없는 주택청약 공제','가입한 은행','계좌 개설일, 2026년 납입액',1],
+25:['기부금영수증','PDF에 없는 기부금','기부한 곳','기부자, 기부한 날, 금액',1],
+26:['법인설립허가증 또는 소속증명서','PDF에 없는 종교단체 기부금','기부한 종교단체','단체 이름, 소속',1]}; // 끝의 1 = 세부 기준 확인 중
+const LINK={'부동산공시가격알리미':'https://www.realtyprice.kr','정부24':'https://www.gov.kr','전자가족관계등록시스템':'https://efamily.scourt.go.kr'};
+const NEW={rent:['x-rent','x-rent3'],edu:['x-edu'],fam:['x-kid','x-univ']}; // 상황별로 보여줄 '올해 바뀐 점' 카드
+
+const EX={ // 가상 인물 예시. rows: [항목, 내용, 번호], tb: 표, n: 번호별 설명
+1:{t:'소득공제 신고서',rows:[['귀속 연도','2026년'],['성명','김예시']],raw:'<div class="pg">'+[1,2,3].map(i=>`<div><span>${i}쪽</span><i>서명 김예시<span class="mk">1</span></i></div>`).join('')+'</div>',n:['모든 페이지에 직접 서명합니다. 쪽수는 사람마다 다릅니다.']},
+2:{t:'주민등록표(등본)',rows:[['주소','○○시 ○○구 예시로 12, 101동 202호',1]],tb:[['관계 <span class="mk">2</span>','성명'],['본인','김예시'],['배우자','이보기'],['자녀','김하나']],n:['현재 주소가 보여야 합니다. 월세 공제는 임대차계약서 주소와 비교해주세요.','공제받는 가족이 모두 나오고, 세대주와의 관계가 보여야 합니다.']},
+9:{t:'혼인관계증명서',rows:[['본인','김예시'],['배우자','이보기'],['혼인신고일','2026년 5월 10일',1]],n:['혼인신고일이 2026년인지 확인합니다. 결혼식 날짜가 아닙니다.']},
+15:{t:'주택 임대차 계약서',rows:[['주택 주소','○○시 ○○구 예시로 12, 101동 202호',1],['계약 기간','2026.3.1~2028.2.29',2],['보증금','10,000,000원'],['월세','500,000원(매월 25일)',3],['임대인','박집주 (서명)'],['임차인','김예시 (서명)',4]],n:['등본 주소와 비교합니다.','2026년에 월세를 낸 기간이 들어 있어야 합니다.','보증금이 아니라 매달 내는 월세 금액입니다.','계약한 사람의 이름입니다. 본인이 아니면 HR팀에 먼저 확인해주세요.']},
+16:{t:'계좌이체 확인증',rows:[['보낸 사람','김예시',1],['받는 사람','박집주',2]],tb:[['이체일 <span class="mk">3</span>','금액 <span class="mk">4</span>'],['2026.03.25','500,000원'],['2026.04.25','500,000원'],['(중간 생략)',''],['2026.12.25','500,000원']],n:['월세를 보낸 사람입니다.','계약서의 임대인과 같은지 확인합니다.','2026년에 월세를 낸 달이 모두 나와야 합니다.','계약서의 월세, e-HR에 입력한 금액과 맞는지 확인합니다.']},
+21:{t:'기부금 명세서',rows:[['기부자','김예시']],tb:[['기부처 <span class="mk">1</span>','유형 <span class="mk">2</span>','금액 <span class="mk">3</span>'],['예시나눔재단','일반기부금','300,000원']],n:['기부금영수증에 적힌 단체 이름과 같아야 합니다.','영수증에 적힌 기부 유형과 같아야 합니다.','영수증 금액과 같아야 합니다.']}};
+const mk=n=>n?`<span class="mk">${n}</span>`:'';
+const ex=k=>{const e=EX[k];if(!e)return '';return `<details class="ex"><summary>예시 보기</summary><div class="exb"><div class="pp"><h4>${e.t}</h4><table><tbody>${e.rows.map(x=>`<tr><th style="width:32%">${x[0]}</th><td>${x[1]}${mk(x[2])}</td></tr>`).join('')}</tbody></table>${e.tb?`<table><thead><tr>${e.tb[0].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${e.tb.slice(1).map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}${e.raw||''}</div><ol class="kn">${e.n.map((x,i)=>`<li>${mk(i+1)}<span>${x}</span></li>`).join('')}</ol><p style="display:block;color:var(--sub);margin-top:6px">가상 인물로 만든 예시입니다. 실제 양식은 다를 수 있습니다.</p></div></details>`};
+const ST=['준비하기','홈택스 자료 받기','e-HR 입력하기','확인하고 본인확정','서류 내기','최종 결과 확인','급여에서 확인'];
+const NOJOB=['전 직장이 없으면 Step.04로 넘어가기','s4'],NOGAP=['일하지 않은 달이 있으면 이 방법으로','gap'];
+const G=[ // st: 단계, sub: e-HR 화면, t: 제목, img: 매뉴얼 쪽, l: 번호별 할 일, tip: 주의, txt: 화면 대신 보여줄 글, go: [버튼 문구, 이동할 id]
+{st:1,t:'Edge에서 e-HR 열기',img:2,l:['Edge로 e-HR에 접속한 뒤 오른쪽 위 …을 누릅니다.','<b>Internet Explorer 모드에서 다시 로드</b>를 누릅니다.'],tip:'Chrome에서는 입력할 수 없습니다.'},
+{st:1,t:'매번 열기 번거로우면 등록하기',img:3,l:['오른쪽 위 …을 누릅니다.','<b>설정</b>을 누릅니다.']},
+{st:1,t:'e-HR 주소 등록하기',img:4,l:['왼쪽에서 <b>기본 브라우저</b>를 누릅니다.','<b>추가</b>를 누르고 https://ehr.msseed.co.kr/ 을 넣습니다.','목록에 e-HR 주소가 보이면 됩니다. 30일 동안 유지됩니다.'],n0:3},
+{st:1,t:'부양가족을 누가 공제받을지 정하기',txt:'<h3>가족과 먼저 정해주세요</h3><ul style="padding-left:22px"><li>맞벌이 부부는 한 사람만 자녀를 기본공제 대상으로 올릴 수 있습니다.</li><li>형제자매는 한 사람만 부모님을 기본공제 대상으로 올릴 수 있습니다.</li></ul>',tip:'중복으로 공제하면 수정신고와 가산세 대상이 됩니다.'},
+{st:2,t:'홈택스에서 연말정산 간소화 열기',img:13,p:'홈택스에 접속해 <b>연말정산 간소화</b>의 바로가기를 누르고 로그인합니다.'},
+{st:2,id:'start',t:'간소화 시작하기',img:14,p:'<b>연말정산간소화 시작하기</b>를 누릅니다.'},
+{st:2,id:'full',t:'1년 내내 일했다면 한 번에 받기',img:15,l:['개인정보는 <b>공개함</b>을 고릅니다.','비밀번호는 <b>설정안함</b>을 고릅니다.','<b>한번에 조회하기</b>를 누릅니다.','<b>내려받기</b>를 누릅니다.'],tip:'전 직장까지 합쳐 일하지 않은 달이 없어도 이 방법으로 받습니다.',go:NOGAP},
+{st:2,id:'gap',t:'일하지 않은 달이 있다면 달을 빼고 조회하기',img:16,l:['일하지 않은 달을 눌러 해제합니다.','개인정보는 <b>공개함</b>을 고릅니다.','비밀번호는 <b>설정안함</b>을 고릅니다.','<b>한번에 조회하기</b>를 누릅니다.'],tip:'어떤 달을 해제할지 모르겠으면 <a href="#download">다운로드 방법</a>에서 일한 달을 눌러보세요.',go:['1년 내내 일했다면 e-HR 입력으로 넘어가기','ehr']},
+{st:2,t:'항목마다 상세내역으로 받기',img:17,l:['항목을 조회한 뒤 <b>PDF다운로드</b>를 누릅니다.','<b>상세(월별)내역 전자문서 내려받기</b>를 누릅니다.'],tip:'의료비, 신용카드처럼 필요한 항목마다 반복합니다. 일하지 않은 달이 있는 사람만 하면 됩니다.'},
+{st:3,id:'ehr',t:'입력 메뉴로 들어가기',img:5,l:['오른쪽 위 <b>개인용</b>을 누릅니다.','왼쪽 <b>급여/연말정산</b>을 누릅니다.','<b>소득정산기초자료</b>를 누릅니다.']},
+{st:3,sub:'Step.01',t:'기본사항 입력하기',img:6,l:['주소를 입력합니다.','세대주인지 세대원인지 고릅니다.','외국인이면 체크합니다.','해당하는 공제항목에 체크합니다.','주택 공제를 받는다면 <b>주택설문조사</b>를 꼭 합니다.','<b>저장</b>을 누릅니다.'],tip:'주택 설문은 2026년 12월 31일 기준으로 답합니다.'},
+{st:3,sub:'Step.02',t:'부양가족 추가하기',img:7,l:['공제받을 가족이 있으면 버튼을 눌러 추가합니다.'],tip:'나중에 부양가족을 고치면 Step.05의 소득공제자료 전체 반영을 다시 눌러야 합니다.'},
+{st:3,sub:'Step.02',t:'가족 정보 입력하기',img:8,p:'가족 정보를 입력하고, 기본공제를 받을 가족은 <b>기본공제 대상자 여부</b>를 <b>Y</b>로 고릅니다.',tip:'다른 가족이 이미 공제받는 사람은 Y로 고르지 마세요. 화면의 나이와 출생연도는 작년 기준입니다.'},
+{st:3,sub:'Step.03',t:'전 직장이 있으면 추가하기',img:9,l:['2026년에 다른 회사에서 급여를 받았다면 버튼을 눌러 추가합니다.'],go:NOJOB},
+{st:3,sub:'Step.03',t:'영수증 종류 확인하기',img:10,p:'<b>근로소득 원천징수영수증</b>이 맞는지 확인합니다.',tip:'사업소득 원천징수영수증이나 소득자별 원천징수부는 이 서류가 아닙니다. 사업소득은 5월 종합소득세 신고 때 직접 신고해주세요.',go:NOJOB},
+{st:3,sub:'Step.03',t:'영수증 금액 옮겨 적기',img:11,p:'빨간 체크 표시가 있는 칸은 꼭 입력합니다. 영수증의 번호와 화면의 번호를 맞춰 적으면 됩니다.',tip:'차감징수세액이 아니라 결정세액을 적습니다. 영수증에 장기요양보험이 없으면 비워둡니다.',go:NOJOB},
+{st:3,sub:'Step.03',t:'비과세 금액 입력하기',img:12,l:['<b>비과세 입력</b>의 연필 모양을 누릅니다.','<b>추가</b>를 누릅니다.','비과세 항목을 고릅니다.','금액을 입력합니다.','<b>저장</b>을 누릅니다.'],tip:'기타비과세 항목은 입력하지 않습니다.',go:NOJOB},
+{st:3,id:'s4',sub:'Step.04',t:'소득 확인하기',txt:'<h3>표시된 소득을 확인합니다</h3><p>작년 매뉴얼에 이 화면의 설명과 캡처가 없습니다. <span class="tbd">안내 확인 중</span></p>'},
+{st:3,sub:'Step.05',t:'내 PDF 종류 확인하기',txt:'<h3>어떤 PDF를 올려야 하나요?</h3><table><thead><tr><th>2026년에 일한 기간</th><th style="width:38%">올릴 PDF</th></tr></thead><tbody><tr><td>전 직장 1.1~4.30, 우리 회사 5.1~12.31</td><td><b>기본내역</b></td></tr><tr><td>우리 회사 1.1~12.31</td><td><b>기본내역</b></td></tr><tr><td>우리 회사 5.1~12.31</td><td><b>상세(월별)내역</b></td></tr><tr><td>전 직장 1.1~4.15, 우리 회사 5.1~12.31</td><td><b>기본내역</b></td></tr><tr><td>전 직장 1.1~3.15, 우리 회사 5.1~12.31</td><td><b>상세(월별)내역</b></td></tr></tbody></table>',p:'일하지 않은 달이 없으면 <b>기본내역</b>, 한 달이라도 있으면 <b>상세(월별)내역</b> PDF를 올립니다.',tip:'전 직장이 있다면 Step.03을 먼저 입력해야 합니다.'},
+{st:3,sub:'Step.05',t:'PDF 올리고 반영하기',img:19,l:['<b>찾아보기</b>를 눌러 PDF를 고릅니다. 비밀번호 칸은 비워둡니다.','<b>파일업로드</b>를 누릅니다.','공제받지 않을 자료를 삭제한 뒤 <b>소득공제자료전체반영</b>을 누릅니다.'],tip:'소득이 있는 배우자의 카드 내역처럼 공제 대상이 아닌 가족 자료는 꼭 삭제하세요.',mort:1},
+{st:3,sub:'Step.06',t:'PDF에 없는 자료 직접 입력하기',img:20,l:['바로가기에서 항목을 고르고 <b>정보입력/수정하기</b>를 눌러 입력합니다.'],tip:'월세는 PDF에 있어도 자동으로 올라가지 않으니 직접 입력하세요. 직접 입력한 자료는 서류 원본을 내야 합니다.'},
+{st:3,sub:'Step.06',t:'반영된 금액 확인하기',img:21,p:'올린 PDF와 직접 입력한 금액이 항목마다 맞는지 확인합니다.',tip:'건강보험, 고용보험, 국민연금은 회사가 정산한 금액으로 들어가므로 간소화 금액과 달라도 됩니다.'},
+{st:3,sub:'Step.06',t:'미리계산하기',img:22,l:['<b>미리계산하기</b>를 누릅니다. 눌러야 세액이 계산됩니다.']},
+{st:4,sub:'Step.07',t:'예상 세액 확인하기',img:23,p:'<b>차감징수세액</b>을 봅니다. 마이너스는 돌려받는 금액, 플러스는 더 내는 금액입니다.',tip:'예: 소득세 -60,000원, 지방소득세 -6,000원이면 66,000원을 돌려받습니다. 최종 마감 전까지 금액이 바뀔 수 있습니다.'},
+{st:4,sub:'Step.08',id:'conf',t:'본인확정 누르기',img:24,p:'맨 아래 <b>본인확정</b>을 누릅니다.',tip:'확정하면 직접 수정할 수 없습니다. 잘못 눌렀다면 바로 HR팀에 메일을 보내주세요.',pre:1},
+{st:5,sub:'Step.07',t:'신고서 출력하기',img:25,l:['<b>명세서,신청서출력</b>을 누릅니다.','<b>신고서 일괄 출력</b>을 누릅니다.'],tip:'제출 대상인 사람만 출력합니다. <a href="#docs">내 서류 찾기</a>에서 먼저 확인하세요.'},
+{st:5,t:'모든 페이지에 서명하기',txt:'@ex1',p:'출력한 신고서와 명세서의 모든 페이지에 직접 서명합니다.'},
+{st:5,t:'서류와 함께 내기',txt:'<h3>내는 곳</h3><table><tbody><tr><th style="width:30%">본사</th><td>본인이 HR팀에 직접 냅니다.</td></tr><tr><th>매장</th><td>매장관리자가 모아 HR팀에 등기우편으로 보냅니다.</td></tr></tbody></table><details><summary>매장관리자용 점검표</summary><div><p>복사해서 엑셀에 붙여넣어 쓰세요. 우편을 보내기 전에 한 사람씩 확인합니다.</p><table><thead><tr><th>제출자</th><th>모든 페이지 서명</th><th>빠진 서류 없음</th></tr></thead><tbody><tr><td>&nbsp;</td><td></td><td></td></tr></tbody></table><div class="row"><button class="btn" id="mcopy">점검표 복사</button></div></div></details>'},
+{st:6,t:'최종 결과 확인하기',txt:'<h3>HR팀 검토가 끝나면 확인합니다 <span class="tbd">일정 확정 전</span></h3><ol class="how"><li>Step.07에서 최종 차감징수세액을 확인합니다.</li><li>주택 설문, 전 직장 소득, 간소화 자료가 맞게 반영됐는지 봅니다.</li><li>다른 점이 있으면 확인 기간 안에 HR팀에 메일을 보냅니다.</li></ol>',tip:'확인 기간이 지나면 5월 종합소득세 신고 때 본인이 직접 수정해야 합니다.'},
+{st:7,t:'급여명세서 확인하기',txt:'<h3>돌려받거나 더 내는 금액이 급여에 반영됩니다 <span class="tbd">반영일 확정 전</span></h3><ol class="how"><li>e-HR의 개인용 &gt; 급여/연말정산 &gt; 급여명세서를 엽니다.</li><li>연말정산 금액이 최종 결과와 같은지 비교합니다.</li></ol>'}];
+
+const Q=[ // id, 문구, 서류, 상위 질문
+['job','2026년에 다른 회사에서도 근무했어요',[10]],
+['fam','부양가족을 공제받아요',[2]],
+['fam2','따로 사는 가족이 있어요',[3],'fam'],
+['adopt','입양한 자녀가 있어요',[4],'fam'],
+['foster','위탁아동이 있어요',[6],'fam'],
+['basic','기초수급자가 있어요',[5],'fam'],
+['dis','장애인 공제 대상이 있어요',[7]],
+['dis2','발달재활서비스를 이용하는 아동이에요',[8],'dis'],
+['wed','2026년에 혼인신고를 했어요',[9]],
+['rent','월세를 공제받아요',[2,15,16]],
+['loan','주택담보대출 이자를 공제받아요',[2,11,12]],
+['loan2','대출을 갈아타거나 기간을 늘렸어요',[13],'loan'],
+['loan3','분양권을 갖고 있어요',[14],'loan'],
+['jeonse','전세자금대출을 공제받아요',[2]],
+['save','국세청 PDF에 없는 주택청약 납입액이 있어요',[2,24]],
+['eye','안경이나 콘택트렌즈를 샀어요',[17]],
+['ear','보청기나 장애인 보장구를 샀어요',[18]],
+['ivf','난임시술비가 있어요',[19]],
+['edu','국세청 PDF에 없는 교육비가 있어요',[20]],
+['give','국세청 PDF에 없는 기부금이 있어요',[21,25]],
+['relig','교회, 절 등 종교단체에 기부했어요',[26],'give'],
+['inv','투자조합에 출자했어요',[22,23]],
+['hand','그 밖에 e-HR에 직접 입력한 금액이 있어요',[]],
+['none','해당하는 것이 없어요',[]]];
+
+const JOB=[['no','없어요'],['yes','있어요']];
+
+
+let S={q:[],job:'',m:[],s:1};
+const $=i=>document.getElementById(i);
+const TBD='<span class="tbd">확정 전</span>';
+const link=t=>Object.entries(LINK).reduce((a,[k,u])=>a.replace(k,`<a href="${u}" target="_blank" rel="noopener">${k}</a>`),t);
+const item=n=>{const d=D[n];return `<li><h3>${d[0]}${d[4]?' <span class="tbd">세부 기준 확인 중</span>':''}</h3><p><span>누가 내나요</span>${d[1]}</p><p><span>발급처</span><b style="font-weight:500">${link(d[2])||'<span class="tbd">확인 중</span>'}</b></p><p><span>꼭 보일 부분</span>${d[3]}</p>${ex(n)}</li>`};
+
+function home(){
+ const n=new Date(),t=[n.getFullYear(),String(n.getMonth()+1).padStart(2,0),String(n.getDate()).padStart(2,0)].join('-');
+ const p=PHASE.find(x=>t<x[0]);$('nowT').textContent=p[1];$('nowS').textContent=p[2];
+ $('sched').innerHTML=PLAN.map(x=>`<li class="${x.from&&t>=x.from&&t<=x.to?'on':''}"><time>${x.date}</time><span>${x.name} ${x.tbd?TBD:''}</span></li>`).join('');
+}
+const need=()=>{const on=Q.filter(q=>S.q.includes(q[0]));return !on.length||S.q.includes('none')?[]:[...new Set([1,...on.flatMap(q=>q[2])])].sort((a,b)=>a-b)};
+function guide(dir=0){
+ const i=Math.min(Math.max(S.s||1,1),G.length),g=G[i-1],e=EX[1];S.s=i;
+ $('bar').innerHTML=ST.map((x,k)=>`<button id="b-${k+1}" data-n="${k+1}" data-to="${G.findIndex(y=>y.st===k+1)+1}" aria-label="${k+1}단계 ${x}" class="${k+1<g.st?'past':''}" ${k+1===g.st?'aria-current="step"':''}>${k+1}. ${x}</button>`).join('');
+ const cls=dir?` sl" style="--d:${dir*40}px`:'';
+ $('view').innerHTML=g.img?`<button class="shot${cls}" id="shot" aria-label="화면 크게 보기"><img src="img/m${String(g.img).padStart(2,0)}.webp" alt="${g.t} 화면" draggable="false"></button>`:`<div class="txt${cls}">${g.txt==='@ex1'?ex(1).replace('<details class="ex"><summary>예시 보기</summary>','<div style="max-width:560px;margin:auto">').replace('</details>','</div>'):g.txt}</div>`;
+ $('view').scrollTop=0;
+ $('hd').innerHTML=`<p class="k">${g.st}단계. ${ST[g.st-1]}${g.sub?' · '+g.sub:''}</p><h2>${g.t}</h2>`;
+ $('cap').innerHTML=`${g.p?`<p>${g.p}</p>`:''}${g.l?`<ol>${g.l.map((x,k)=>`<li><b>${k+(g.n0||1)}</b><span>${x}</span></li>`).join('')}</ol>`:''}${g.tip?`<p class="note tip">${g.tip}</p>`:''}${g.go?`<div class="row"><button class="btn" id="skip" data-to="${G.findIndex(y=>y.id===g.go[1])+1}">${g.go[0]}</button></div>`:''}${g.pre?'<button id="pr1" class="rem"><b>누르기 전에</b> 확인할 7가지 다시 보기</button>':''}${g.mort?'<button id="mo1" class="rem" data-mort="1"><b>주택담보대출 이자가 있나요?</b> PDF에 있어도 공제가 안 될 수 있습니다. 집 가격 확인하기</button>':''}${g.img?'<p class="yr">작년 화면입니다. 연도는 2026년으로 바꿔서 봐주세요.</p>':''}`;
+ $('pos').textContent=i+' / '+G.length;$('gp').disabled=i===1;$('gn').disabled=i===G.length;
+ const nx=G[i];if(nx&&nx.img)new Image().src='img/m'+String(nx.img).padStart(2,0)+'.webp';
+ const m=$('mcopy');if(m)m.onclick=()=>copy(m,'제출자\t모든 페이지 서명\t빠진 서류 없음');
+}
+function move(to){const d=Math.sign(to-S.s);if(to<1||to>G.length||!d)return;S.s=to;guide(d)}
+const at=id=>G.findIndex(y=>y.id===id)+1;
+function next(){ // 간소화 시작 다음에는 일한 달 확인부터
+ const known=S.job&&S.m.length,all=S.m.length===12;
+ if(S.s===at('start')){if(known)return move(all?at('full'):at('gap'));if(!S.k){$('ask').showModal();return}}
+ if(S.s===at('conf')-1&&!S.p){pre();return}
+ if(S.s===at('full')&&known&&all)return move(at('ehr'));
+ move(S.s+1)}
+const pre=()=>{$('pre').showModal();$('pre').scrollTop=0};
+$('prx').onclick=()=>{$('pre').close();S.p=1;if(S.s===at('conf')-1)move(at('conf'))};$('pre').onclick=e=>{if(e.target===$('pre'))$('pre').close()};
+$('ago').onclick=()=>{$('ask').close();location.hash='#download'};
+$('aok').onclick=()=>{$('ask').close();S.k=1;move(at('full'))};
+$('ask').onclick=e=>{if(e.target===$('ask'))$('ask').close()};
+addEventListener('keydown',e=>{if(view!=='guide'||document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')move(S.s-1)});
+{let x0=null,y0=0,sw=false;const v=$('view');
+ v.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;sw=false});
+ v.addEventListener('pointerup',e=>{if(x0===null)return;const x=e.clientX-x0;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(e.clientY-y0)*1.5){sw=true;x<0?next():move(S.s-1);setTimeout(()=>sw=false,60)}x0=null});
+ v.addEventListener('pointercancel',()=>x0=null);
+ v.addEventListener('click',e=>{if(sw||!e.target.closest('#shot'))return;const m=$('shot').firstChild;$('zi').src=m.src;$('zi').alt=m.alt;$('zoom').showModal()})}
+$('egx').onclick=()=>$('egd').close();$('egd').onclick=e=>{if(e.target===$('egd'))$('egd').close()};
+$('mox').onclick=()=>$('mort').close();$('mort').onclick=e=>{if(e.target===$('mort'))$('mort').close()};
+const mort=()=>{$('mort').showModal();$('mort').scrollTop=0};
+$('mx').onclick=()=>$('must').close();$('must').onclick=e=>{if(e.target===$('must'))$('must').close()};
+$('zx').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+function docs(){
+ const qb=q=>{const kids=Q.filter(k=>k[3]===q[0]),op=kids.length&&S.q.includes(q[0]);
+  return `<button class="opt ${op?'open':''}" id="q-${q[0]}" data-q="${q[0]}" aria-pressed="${S.q.includes(q[0])}">${q[1]}</button>${op?`<div class="sub">${kids.map(qb).join('')}</div>`:''}`};
+ $('qs').innerHTML=Q.filter(q=>!q[3]).map(qb).join('');
+ const on=Q.filter(q=>S.q.includes(q[0])),r=$('docRes');
+ if(!on.length){r.innerHTML='<h2>낼 서류가 여기에 나옵니다</h2><p>해당하는 상황을 눌러주세요. 여러 개를 눌러도 됩니다.</p>';return}
+ if(S.q.includes('none')){r.innerHTML='<h2>제출할 서류가 없습니다</h2><p>e-HR 입력과 본인확정까지만 마쳐주세요.</p><div class="row"><a class="btn" href="#guide" data-go="4">본인확정 방법 보기</a></div>';return}
+ const ids=need(),nw=Object.keys(NEW).filter(k=>S.q.includes(k)).flatMap(k=>NEW[k]);
+ r.innerHTML=`<h2>서류 제출 대상입니다. 모두 ${ids.length}종</h2><p>신고서를 출력해 모든 페이지에 서명한 뒤 아래 서류와 함께 내주세요.</p>`
+ +(S.q.includes('loan')?'<button id="mo2" class="rem" data-mort="1"><b>국세청 PDF에 있어도 공제가 안 될 수 있습니다.</b> 집 가격 확인하기</button>':'')
+ +(S.q.includes('jeonse')?'<p class="note" style="margin-top:12px">전세자금대출은 국세청 자료만 있을 때도 등본을 내야 하는지 확인 중입니다.</p>':'')
+ +(nw.length?`<ul class="new">${nw.map(i=>`<li><b>올해 바뀐 점. ${$(i).querySelector('h3').textContent}</b><br>${$(i).querySelector('p').textContent.replace(' 아래 표를 봐주세요.','')}</li>`).join('')}<li><a href="#changes">자세히 보기</a></li></ul>`:'')
+ +`<ul class="dl">${ids.map(item).join('')}</ul><div class="note"><b>보내기 전에 확인해주세요</b><ul style="padding-left:20px;margin-top:4px"><li>신고서의 모든 페이지에 직접 서명했나요?</li>${S.q.includes('rent')?'<li>월세 금액이 계약서, 이체내역, e-HR 입력액과 모두 같나요?</li>':''}<li>본사는 HR팀에 직접, 매장은 매장관리자에게 냅니다. 매장관리자는 모아서 등기우편으로 보냅니다.</li><li>마감은 1월 26일(화)입니다. ${TBD}</li></ul></div><div class="row"><button class="btn" id="copy">목록 복사</button><button class="btn" id="reset">다시 고르기</button></div>`;
+ $('reset').onclick=()=>{S.q=[];docs();scrollTo(0,0)};
+ $('copy').onclick=e=>copy(e.currentTarget,ids.map(i=>'- '+D[i][0]).join('\n'));
+}
+async function copy(b,t){try{await navigator.clipboard.writeText(t);b.textContent='복사했습니다'}catch{b.textContent='복사하지 못했습니다'}}
+function down(){
+ $('job').innerHTML=JOB.map(j=>`<button class="opt" role="radio" id="j-${j[0]}" data-j="${j[0]}" aria-checked="${S.job===j[0]}">${j[1]}</button>`).join('');
+ const r=$('dlRes');$('calBox').hidden=!S.job;$('prev').hidden=S.job!=='yes';
+ const y=S.job==='yes',on=y?[1,2,3,5,6,7,8,9,10,11,12]:[3,4,5,6,7,8,9,10,11,12];
+ $('eg').innerHTML=`<p>예: ${y?'전 직장에서 3월 10일까지 일하고, 우리 회사에 5월 20일에 입사했다면':'우리 회사에 3월 10일에 입사했다면'}</p><div class="mo">${[...Array(12)].map((_,k)=>`<span class="${on.includes(k+1)?'y':''}">${k+1}월</span>`).join('')}</div><p>${y?'1월, 2월, 3월과 5월부터 12월까지 누릅니다. 하루도 일하지 않은 4월은 누르지 않습니다.':'3월부터 12월까지 누릅니다. 1월과 2월은 누르지 않습니다.'}</p>`;
+ $('cal').innerHTML=[...Array(12)].map((_,i)=>`<button id="m-${i+1}" data-m="${i+1}" aria-pressed="${S.m.includes(i+1)}">${i+1}월</button>`).join('');
+ if(!S.job){r.innerHTML='<h2>받는 방법이 여기에 나옵니다</h2><p>먼저 다른 회사에서 급여를 받았는지 골라주세요.</p>';return}
+ if(!S.m.length){r.innerHTML='<h2>받는 방법이 여기에 나옵니다</h2><p>일한 달을 눌러주세요. 1년 내내 일했다면 전체 선택을 누르면 됩니다.</p>';return}
+ const all=S.m.length===12;
+ r.innerHTML=`<h2>${all?'전체를 한 번에 내려받으세요':'일한 달만 골라서 받으세요'}</h2>
+ <div class="mo">${[...Array(12)].map((_,i)=>`<span class="${S.m.includes(i+1)?'y':''}">${i+1}월</span>`).join('')}</div>
+ <ol class="how"><li><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스</a>에 로그인해 연말정산간소화를 엽니다.</li><li>개인정보는 <b>공개함</b>, 비밀번호는 <b>설정안함</b>을 고릅니다.</li>${all?'<li>1월부터 12월까지 모두 선택되어 있는지 확인합니다.</li><li><b>한번에 조회하기</b>를 누르고 <b>내려받기</b>를 누릅니다.</li>':'<li>줄이 그어진 달은 체크를 해제합니다.</li><li><b>한번에 조회하기</b>를 누르고, 항목마다 <b>PDF다운로드</b>에서 <b>상세(월별)내역</b>으로 받습니다.</li>'}${S.job==='yes'?'<li>e-HR에 전 직장 정보를 먼저 입력한 뒤 PDF를 올립니다.</li>':''}</ol>`
+ +(S.job==='yes'?'<div class="note"><ul style="padding-left:20px"><li>전 직장이 두 곳 이상이면 원천징수영수증을 모두 준비해주세요.</li><li>끝내 받지 못했다면 전 직장에서 일한 달은 빼고, 우리 회사에서 일한 달만 눌러 PDF를 받아주세요. 빠진 소득은 5월 종합소득세 신고 때 꼭 합쳐서 신고해야 합니다.</li></ul></div>':'')
+ +(all?'':'<p class="note">연금보험료, 연금계좌, 기부금은 일하지 않은 달에 낸 금액도 공제 대상입니다. 체크를 해제해도 PDF에 남는지는 1월 15일 이후 확인해 안내합니다.</p>')
+ +`<div class="row"><button class="pri" id="back" style="width:100%">화면 보며 따라 하기</button></div>`;
+}
+const FAQ=[
+{"c": "e-HR 입력", "q": "Chrome이나 휴대폰으로 입력해도 되나요?", "k": "크롬, chrome, 휴대폰, 모바일, 핸드폰, 엣지, edge, 브라우저", "a": "안 됩니다. PC의 Edge에서 IE 모드로 접속해주세요. 휴대폰으로는 안내만 볼 수 있습니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "e-HR 입력", "q": "IE 모드는 어떻게 켜나요?", "k": "ie, 익스플로러, 인터넷익스플로러, 호환성, 화면 안열림, 접속 안됨", "a": "Edge로 e-HR에 접속한 뒤 오른쪽 위 …을 누르고 Internet Explorer 모드에서 다시 로드를 눌러주세요.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "e-HR 입력", "q": "e-HR 어느 메뉴에서 입력하나요?", "k": "메뉴, 경로, 소득정산기초자료, 어디서 입력", "a": "개인용 > 급여/연말정산 > 소득정산기초자료에서 입력합니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "e-HR 입력", "q": "PDF가 e-HR에 올라가지 않아요", "k": "업로드, 파일 오류, 비밀번호, 안올라감, pdf 오류", "a": "Edge의 IE 모드로 접속했는지, PDF에 비밀번호가 없는지 확인해주세요. 비밀번호 칸은 비워둡니다. 그래도 안 되면 화면 캡처와 함께 HR팀에 메일을 보내주세요.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "help", "gn": "오류 해결·문의"},
+{"c": "e-HR 입력", "q": "PDF를 올렸는데 금액이 보이지 않아요", "k": "금액 0원, 반영 안됨, 전체반영, 안나옴", "a": "Step.05에서 소득공제자료전체반영을 눌러주세요. PDF를 올리기만 하면 반영되지 않습니다. 부양가족을 고쳤다면 한 번 더 눌러야 합니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "e-HR 입력", "q": "건강보험료가 간소화 금액과 달라요", "k": "국민연금, 고용보험, 건보료, 금액 다름, 4대보험", "a": "고치지 않아도 됩니다. 건강보험, 고용보험, 국민연금은 회사가 정산한 금액으로 자동 반영됩니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "e-HR 입력", "q": "차감징수세액이 무슨 뜻인가요?", "k": "마이너스, 플러스, 환급, 추가납부, 토해내, 결과", "a": "돌려받거나 더 낼 금액입니다. 마이너스면 돌려받고 플러스면 더 냅니다. 소득세 -60,000원, 지방소득세 -6,000원이면 66,000원을 돌려받습니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "마감·본인확정", "q": "입력 기간은 언제인가요?", "k": "언제까지, 기한, 일정, 마감일, 날짜, 1월", "a": "2027년 1월 20일(수)부터 1월 25일(월)까지입니다.", "w": 0, "s": "", "u": "", "b": 0, "g": "home", "gn": "홈"},
+{"c": "마감·본인확정", "q": "본인확정을 눌렀는데 잘못 입력했어요", "k": "취소, 확정 취소, 수정, 되돌리기, 잘못 눌렀어요", "a": "HR팀에 사유와 함께 바로 메일을 보내주세요. HR팀이 확정을 취소하면 내용을 고치고 본인확정을 다시 눌러야 합니다.", "w": 1, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "help", "gn": "오류 해결·문의"},
+{"c": "마감·본인확정", "q": "입력 기간을 놓쳤어요", "k": "늦음, 마감 지남, 못했어요, 미입력, 안했어요", "a": "마감 이후에는 입력할 수 없고 기본 공제만 적용됩니다. 빠진 공제는 5월 종합소득세 신고 때 직접 반영할 수 있습니다.", "w": 0, "s": "국세청 종합소득세 신고 안내 2026", "u": "https://d.nts.go.kr/geochang/na/ntt/selectNttInfo.do?nttSn=1351098&mi=6186", "b": 1, "g": "help", "gn": "오류 해결·문의"},
+{"c": "마감·본인확정", "q": "최종 결과는 언제 확인하나요?", "k": "최종 결과, 결과 메일, 검토 결과", "a": "HR팀 검토가 끝나면 메일로 안내합니다. 일정은 아직 정해지지 않았습니다.", "w": 1, "s": "", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "마감·본인확정", "q": "환급금은 언제 받나요?", "k": "환급, 입금, 급여, 지급일, 돌려받는 날", "a": "급여에 반영됩니다. 올해 반영일은 아직 정해지지 않았습니다.", "w": 1, "s": "", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "마감·본인확정", "q": "추가로 낼 세금을 나눠 낼 수 있나요?", "k": "분납, 분할납부, 할부, 나눠내기", "a": "올해 기준을 확인하고 있습니다.", "w": 1, "s": "", "u": "", "b": 0, "g": "help", "gn": "오류 해결·문의"},
+{"c": "서류 제출", "q": "서류를 꼭 내야 하나요?", "k": "제출 대상, 안내도 되나요, 증빙", "a": "해당하는 사람만 냅니다. 내 서류 찾기에서 상황을 누르면 낼 서류가 나옵니다. 국세청 PDF만 올렸고 해당하는 항목이 없으면 내지 않습니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "서류 제출", "q": "서류는 어디로 내나요?", "k": "제출처, 우편, 등기, 매장, 본사, 보내는 곳", "a": "본사는 본인이 HR팀에 직접 내고, 매장은 매장관리자가 모아 등기우편으로 보냅니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "서류 제출", "q": "서류는 언제까지 내나요?", "k": "서류 마감, 제출 기한, 도착", "a": "1월 26일(화)까지로 안내하고 있으며 확정 전입니다.", "w": 1, "s": "", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "서류 제출", "q": "서명은 어디에 하나요?", "k": "자필, 사인, 싸인, 도장, 신고서", "a": "Step.07에서 신고서를 일괄 출력해 모든 페이지에 직접 서명해주세요.", "w": 0, "s": "", "u": "", "b": 0, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "전 직장·입사", "q": "전 직장 원천징수영수증을 못 받았어요", "k": "원징, 이직, 전직장, 종전근무지, 발급 안됨, 늦음", "a": "전 직장에 바로 요청하고, 늦어질 것 같으면 HR팀에 따로 연락해주세요. 이번에 합치지 못한 소득은 5월 종합소득세 신고 때 꼭 합쳐서 신고해야 합니다.", "w": 0, "s": "", "u": "", "b": 0, "g": "download", "gn": "다운로드 방법"},
+{"c": "전 직장·입사", "q": "소득자별 원천징수부를 내도 되나요?", "k": "원천징수부, 서류 종류, 다른 서류", "a": "안 됩니다. 제목이 근로소득 원천징수영수증인 서류가 필요합니다. 전 직장에 다시 요청해주세요.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "download", "gn": "다운로드 방법"},
+{"c": "전 직장·입사", "q": "전 직장에서 사업소득(3.3%)을 받았어요", "k": "프리랜서, 3.3, 개인사업자, 사업소득", "a": "회사 연말정산에 넣지 않습니다. 5월 종합소득세 신고 때 직접 신고해주세요.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "download", "gn": "다운로드 방법"},
+{"c": "전 직장·입사", "q": "중간에 입사했어요. 언제 쓴 돈을 공제받나요?", "k": "중도입사, 입사 전, 쉬는 기간, 공백, 신입", "a": "보험료, 의료비, 교육비, 주택자금, 주택청약, 카드는 일한 기간에 쓴 금액만 공제됩니다. 기부금, 국민연금, 연금저축은 일하지 않은 기간에 낸 금액도 공제됩니다.", "w": 0, "s": "정책브리핑(국세청) 2024.12.23", "u": "https://m.korea.kr/multi/visualNewsView.do?newsId=148937781", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "전 직장·입사", "q": "홈택스에서 어떤 달을 골라야 하나요?", "k": "월 선택, 중도입사 월, 달 선택, 다운로드, 간소화 받는 방법, 몇월", "a": "하루라도 일한 달은 모두 고릅니다. 한 달을 통째로 쉰 달만 뺍니다. 다운로드 방법에서 일한 달을 누르면 방법이 나옵니다.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "download", "gn": "다운로드 방법"},
+{"c": "전 직장·입사", "q": "휴직한 달도 골라야 하나요?", "k": "휴직, 육아휴직, 병가, 무급휴직", "a": "의료비와 교육비는 휴직 기간에 쓴 금액도 공제됩니다. 나머지 항목은 확인하고 있습니다.", "w": 1, "s": "국세상담센터 Q&A 의료비", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11909", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "국세청 자료", "q": "간소화 자료는 언제부터 받을 수 있나요?", "k": "홈택스 언제, 개통, 간소화 서비스", "a": "2027년 1월 15일(금)에 열립니다.", "w": 0, "s": "국세청 2026.12.16 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780", "b": 0, "g": "download", "gn": "다운로드 방법"},
+{"c": "국세청 자료", "q": "PDF에 있는 자료는 그대로 공제받으면 되나요?", "k": "그대로, 전부 공제, 자동", "a": "아닙니다. 공제 대상이 아닌 자료도 들어 있을 수 있어 본인이 요건을 확인해야 합니다. 특히 주택담보대출 이자와 가족 자료를 확인해주세요.", "w": 0, "s": "국세상담센터 Q&A 간소화 자료", "u": "https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984&ctgId=CTG11611", "b": 1, "g": "guide", "gn": "따라 하기"},
+{"c": "국세청 자료", "q": "간소화에 나오지 않는 자료가 있어요", "k": "조회 안됨, 누락, 없어요, 안나와요", "a": "영수증을 발급한 곳에서 직접 받아 e-HR에 입력하고 회사에 내주세요. 학원비, 월세, 기부금, 안경 구입비는 나오지 않을 수 있습니다.", "w": 0, "s": "국세청 간소화 서비스 2026.1.14", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1347979", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "국세청 자료", "q": "가족 자료가 보이지 않아요", "k": "자료제공동의, 부모님 자료, 배우자 자료, 동의", "a": "가족이 홈택스나 손택스에서 자료제공 동의를 해야 볼 수 있습니다. 동의하지 않아도 가족에게 자료를 직접 받아 낼 수 있습니다.", "w": 0, "s": "국세상담센터 Q&A 자료제공 동의", "u": "https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "국세청 자료", "q": "자녀가 성인이 되었는데 동의를 다시 해야 하나요?", "k": "19세, 성년, 자녀 동의, 매년", "a": "네. 자녀가 만 19세가 되면 자녀 본인이 새로 동의해야 합니다. 성인은 이후 연도까지 한 번에 동의할 수 있어 매년 하지 않아도 됩니다.", "w": 0, "s": "국세상담센터 Q&A 자료제공 동의", "u": "https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "부양가족", "q": "부양가족 공제 조건이 뭔가요?", "k": "인적공제, 기본공제, 나이, 소득, 150만원, 조건", "a": "1명당 150만 원이 공제됩니다. 연 소득금액 100만 원 이하(근로소득만 있으면 총급여 500만 원 이하)여야 하고, 부모님은 60세 이상, 자녀는 20세 이하여야 합니다. 장애인은 나이를 보지 않습니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "따로 사는 부모님도 공제되나요?", "k": "시골, 별거, 장인, 장모, 시부모, 주소 다름", "a": "됩니다. 실제로 부양하고, 다른 형제자매가 공제받지 않으며, 나이와 소득 조건을 채우면 됩니다. 배우자의 부모님도 같습니다.", "w": 0, "s": "국세상담센터 Q&A 부모", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11923", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "부모님이 국민연금을 받으시는데 공제되나요?", "k": "연금, 노령연금, 연금소득", "a": "금액에 따라 다릅니다. 국민연금만 연 500만 원을 받는 경우는 공제됩니다. 더 많이 받으시면 국세상담센터 126에 확인해주세요.", "w": 0, "s": "국세상담센터 Q&A 소득금액", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11934", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "맞벌이 부부가 자녀를 둘 다 공제받을 수 있나요?", "k": "중복, 부부, 자녀 공제, 형제 중복", "a": "안 됩니다. 자녀 1명은 부부 중 한 사람만 공제받습니다. 부모님도 형제자매 중 한 사람만 됩니다. 중복되면 세금과 가산세를 더 낼 수 있습니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "guide", "gn": "따라 하기"},
+{"c": "부양가족", "q": "육아휴직 중인 배우자도 공제되나요?", "k": "육아휴직급여, 배우자 휴직, 출산휴가", "a": "육아휴직급여는 세금을 매기지 않는 소득이라, 다른 소득이 없으면 금액과 관계없이 배우자 공제를 받을 수 있습니다.", "w": 0, "s": "국세청 2026.1.20 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348133", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "형제자매도 공제되나요?", "k": "동생, 형, 누나, 오빠, 언니, 처남, 시누이", "a": "함께 살고 나이(20세 이하 또는 60세 이상)와 소득 조건을 채우면 됩니다. 학교, 직장, 치료 때문에 잠시 떨어져 사는 경우도 됩니다.", "w": 0, "s": "국세상담센터 Q&A 형제자매", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11925", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "자녀세액공제는 몇 살부터인가요?", "k": "자녀 세액, 8세, 9세, 2017년생, 아동수당", "a": "올해는 9세 이상입니다. 1명 25만 원, 2명 55만 원이고 3명부터 1명당 40만 원이 더해집니다. 2017년생은 올해 대상이 아닙니다.", "w": 0, "s": "국세청 2026.12.16 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780", "b": 0, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "부양가족", "q": "올해 혼인신고를 했어요", "k": "결혼, 혼인, 신혼, 혼인세액공제, 50만원", "a": "혼인신고를 한 해에 한 번 50만 원이 세금에서 빠집니다. 2024년부터 2026년까지 혼인신고한 사람이 대상입니다. 혼인관계증명서를 내주세요.", "w": 0, "s": "국세청 세액공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "부양가족", "q": "올해 아이를 낳았어요", "k": "출산, 입양, 신생아, 출생", "a": "첫째 30만 원, 둘째 50만 원, 셋째부터 70만 원이 세금에서 빠집니다.", "w": 0, "s": "국세청 세액공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875", "b": 1, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "월세·주택", "q": "월세 공제 조건이 뭔가요?", "k": "월세액, 무주택, 8천만원, 17%, 15%, 오피스텔, 고시원", "a": "12월 31일에 집이 없고 총급여가 8,000만 원 이하여야 합니다. 연 1,000만 원까지 15% 또는 17%가 공제됩니다. 오피스텔과 고시원도 됩니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "전입신고를 안 했는데 월세 공제되나요?", "k": "주소 다름, 전입, 등본 주소", "a": "안 됩니다. 등본 주소와 임대차계약서 주소가 같아야 합니다.", "w": 0, "s": "국세상담센터 Q&A 월세", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11906", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "배우자 이름으로 계약한 월세도 되나요?", "k": "명의, 가족 명의, 계약자", "a": "배우자가 기본공제 대상이면 됩니다. 본인이 그 집에 살고 월세를 직접 내야 합니다.", "w": 0, "s": "국세상담센터 Q&A 월세", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11906", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "월세가 e-HR에 보이지 않아요", "k": "월세 안나옴, 월세 입력", "a": "월세는 PDF에 있어도 자동으로 올라가지 않습니다. Step.06에서 직접 입력하고 등본, 계약서, 이체내역을 내주세요.", "w": 0, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "guide", "gn": "따라 하기"},
+{"c": "월세·주택", "q": "주말부부인데 둘 다 월세 공제되나요?", "k": "맞벌이, 떨어져, 주소지 다름", "a": "올해부터 됩니다. 서로 다른 시·군·구에 사는 무주택 맞벌이 부부가 각각 받을 수 있고, 부부를 합쳐 연 1,000만 원까지입니다.", "w": 0, "s": "국세청 2026.12.16 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780", "b": 0, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "월세·주택", "q": "월세 공제를 못 받으면 방법이 없나요?", "k": "현금영수증, 월세 대신", "a": "홈택스에서 주택임차료 현금영수증을 신청하면 카드 공제에 넣을 수 있습니다. 월세 세액공제와 함께 받을 수는 없습니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "월세·주택", "q": "주택담보대출 이자가 PDF에 있는데 공제되나요?", "k": "장기주택저당차입금, 주담대, 집값, 기준시가, 공시가격, 6억", "a": "집을 산 당시 기준시가를 넘으면 PDF에 있어도 안 됩니다. 2024년부터 산 집은 6억 원 이하여야 합니다. 그 전에 산 집은 기준이 더 낮습니다. 내 서류 찾기에서 집 가격을 확인해주세요.", "w": 1, "s": "국세청 주택담보대출 이자 공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020", "b": 0, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "집이 2채인데 대출 이자 공제되나요?", "k": "2주택, 다주택, 두채", "a": "안 됩니다. 12월 31일에 세대 전체가 집을 2채 이상 가지고 있으면 공제받을 수 없습니다. 연말에 1채면 됩니다.", "w": 0, "s": "국세청 주택담보대출 이자 공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239020", "b": 0, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "전세자금대출도 공제되나요?", "k": "전세, 임차차입금, 원리금, 버팀목", "a": "12월 31일에 집이 없는 세대주라면 갚은 원금과 이자의 40%를 연 400만 원까지 공제받습니다. 입주일이나 전입일 중 빠른 날 앞뒤 3개월 안에 받은 대출이어야 합니다.", "w": 1, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "월세·주택", "q": "주택청약도 공제되나요?", "k": "청약, 청약저축, 주택마련저축, 무주택", "a": "총급여 7,000만 원 이하인 무주택 세대주나 배우자라면 연 300만 원까지 넣은 금액의 40%가 공제됩니다.", "w": 1, "s": "국세청 주택마련저축 공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239022", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "의료비", "q": "의료비는 얼마부터 공제되나요?", "k": "병원비, 3%, 700만원, 약값", "a": "총급여의 3%를 넘게 쓴 금액의 15%가 공제됩니다. 본인, 65세 이상, 6세 이하, 장애인 의료비는 한도가 없고, 그 밖의 가족은 연 700만 원까지입니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "의료비", "q": "실손보험금을 받았어요", "k": "실비, 보험금, 환급, 실비보험 받, 보험금 받, 실손보험", "a": "받은 보험금은 의료비에서 빼야 합니다. 100만 원을 쓰고 70만 원을 받았다면 30만 원만 공제 대상입니다.", "w": 1, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "guide", "gn": "따라 하기"},
+{"c": "의료비", "q": "안경이나 렌즈도 되나요?", "k": "콘택트렌즈, 시력, 안경점", "a": "시력 교정용이면 1명당 연 50만 원까지 됩니다. PDF에 없으면 안경점에서 영수증을 받아 내주세요.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "의료비", "q": "산후조리원 비용도 되나요?", "k": "조리원, 출산, 산후", "a": "출산 1회당 200만 원까지 의료비에 들어갑니다.", "w": 0, "s": "국세청 오답노트 2026.1.23", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348212", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "의료비", "q": "성형이나 영양제도 되나요?", "k": "미용, 건강기능식품, 간병비, 해외병원", "a": "안 됩니다. 미용·성형, 건강증진용 의약품, 간병인 비용, 외국 병원비는 공제되지 않습니다.", "w": 0, "s": "국세청 특별세액공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7874", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "의료비", "q": "소득이 있는 부모님 의료비도 되나요?", "k": "부모님 병원비, 60세 미만, 소득 초과", "a": "됩니다. 의료비는 나이와 소득을 보지 않습니다. 다만 다른 형제자매가 부모님을 공제받고 있으면 안 됩니다.", "w": 0, "s": "국세상담센터 Q&A 의료비", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11909", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "교육비", "q": "자녀 학원비도 되나요?", "k": "태권도, 피아노, 미술, 학원, 예체능, 초등", "a": "취학 전 아동의 학원비는 됩니다. 올해부터 9세 미만이거나 초등 2학년 이하인 자녀의 예체능 학원비도 됩니다. 주 1회 이상, 월 단위 과정이어야 합니다. 영어·수학 같은 교과 학원은 초등학생부터 안 됩니다.", "w": 0, "s": "정책브리핑 2026.12", "u": "https://www.korea.kr/news/policyNewsView.do?newsId=148978036", "b": 0, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "교육비", "q": "대학생 자녀 등록금은 얼마까지 되나요?", "k": "대학, 등록금, 900만원, 알바", "a": "1명당 연 900만 원까지 15%가 공제됩니다. 올해부터 자녀에게 소득이 있어도 됩니다.", "w": 0, "s": "국세청 2026.12.16 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780", "b": 0, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "교육비", "q": "대학원 등록금도 되나요?", "k": "대학원, 석사, 본인 교육비", "a": "본인 대학원 등록금은 됩니다. 가족의 대학원 등록금은 안 됩니다.", "w": 1, "s": "국세상담센터 Q&A 교육비", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11910", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "교육비", "q": "교복이나 체험학습비도 되나요?", "k": "교복, 체육복, 수학여행, 현장학습", "a": "중·고등학생 교복은 1명당 연 50만 원, 초·중·고 체험학습비는 1명당 연 30만 원까지 됩니다.", "w": 0, "s": "정책브리핑 연말정산 Q&A", "u": "https://www.korea.kr/news/policyNewsView.do?newsId=148937057", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "카드·현금영수증", "q": "카드 공제는 얼마부터 되나요?", "k": "신용카드, 체크카드, 25%, 15%, 30%, 한도", "a": "총급여의 25%를 넘게 쓴 금액부터 됩니다. 신용카드는 15%, 체크카드와 현금영수증은 30%입니다. 한도는 총급여와 자녀 수에 따라 250만~400만 원입니다.", "w": 0, "s": "국세상담센터 Q&A 신용카드", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11898", "b": 1, "g": "changes", "gn": "올해 바뀐 점"},
+{"c": "카드·현금영수증", "q": "카드 금액이 실제 쓴 금액과 달라요", "k": "카드 금액 다름, 제외, 보험료, 해외", "a": "보험료, 학교 수업료, 해외에서 쓴 금액처럼 공제되지 않는 금액을 뺀 금액이 나옵니다. 그 밖의 차이는 카드사에 확인서를 다시 요청해주세요.", "w": 0, "s": "국세상담센터 Q&A 간소화 자료", "u": "https://call.nts.go.kr/call/qna/selectHomeQnaInfo.do?mi=12984&ctgId=CTG11611", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "카드·현금영수증", "q": "가족이 쓴 카드도 합칠 수 있나요?", "k": "배우자 카드, 부모 카드, 자녀 카드, 형제 카드", "a": "소득금액이 100만 원 이하인 배우자, 부모님, 자녀의 카드는 나이와 관계없이 됩니다. 형제자매가 쓴 카드는 안 됩니다.", "w": 0, "s": "국세상담센터 Q&A 신용카드", "u": "https://call.nts.go.kr/call/qna/selectQnaInfo.do?mi=1318&ctgId=CTG11898", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "기부금·연금·보험", "q": "기부금은 어떤 서류를 내나요?", "k": "헌금, 교회, 절, 성당, 기부 영수증, 종교", "a": "국세청 PDF에 있으면 내지 않습니다. 없으면 기부금 명세서와 기부금영수증을 내고, 종교단체는 법인설립허가증 또는 소속증명서도 냅니다.", "w": 1, "s": "", "u": "", "b": 0, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "기부금·연금·보험", "q": "작년에 다 못 받은 기부금은요?", "k": "이월, 이월공제, 남은 기부금", "a": "일반기부금과 특례기부금은 10년까지 넘겨서 공제받을 수 있습니다. 정치자금과 고향사랑기부금은 넘길 수 없습니다.", "w": 0, "s": "국세청 2026.1.20 자료", "u": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1348133", "b": 1, "g": "docs", "gn": "내 서류 찾기"},
+{"c": "기부금·연금·보험", "q": "연금저축과 IRP는 얼마까지 되나요?", "k": "연금저축, irp, 퇴직연금, 900만원, 600만원", "a": "연금저축은 연 600만 원, IRP를 합치면 연 900만 원까지 됩니다. 총급여 5,500만 원 이하는 15%, 넘으면 12%입니다.", "w": 0, "s": "국세청 세액공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7875", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "기부금·연금·보험", "q": "보험료도 공제되나요?", "k": "실비보험, 자동차보험, 보장성, 종신보험", "a": "보장성 보험은 연 100만 원까지 12%가 공제됩니다. 장애인 전용 보험은 별도로 연 100만 원까지 15%입니다.", "w": 0, "s": "국세청 특별세액공제 안내", "u": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7874", "b": 1, "g": "download", "gn": "다운로드 방법"},
+{"c": "문의·기타", "q": "작년 원천징수영수증은 어디서 받나요?", "k": "원천징수영수증 발급, 대출용, 소득증명", "a": "e-HR의 개인용 > 급여/연말정산 > 소득정산내역에서 연도를 골라 출력해주세요.", "w": 0, "s": "", "u": "", "b": 0, "g": "help", "gn": "오류 해결·문의"},
+{"c": "문의·기타", "q": "어디에 물어봐야 하나요?", "k": "문의, 전화, 연락처, 담당자, 126", "a": "e-HR 입력, 서류, 결과 금액은 HR팀에 메일을 보내주세요. 공제가 되는지는 국세상담센터 126에 물어봐주세요.", "w": 1, "s": "e-HR 입력 매뉴얼(2025년 귀속)", "u": "", "b": 0, "g": "help", "gn": "오류 해결·문의"}];
+/* ===== 검색어 기록: config.js에 구글 시트 주소가 있을 때만 보냅니다 ===== */
+const LOG=/^https:\/\/script\.google\.com\//.test(window.LOG_URL||'')?window.LOG_URL:'';
+const hide=t=>t.replace(/[^\s@]+@[^\s@]+/g,'[메일 가림]').replace(/\d(?:[\s-]*\d){5,}/g,'[숫자 가림]').slice(0,60);
+function log(type,text,result,match=''){if(!LOG)return;try{fetch(LOG,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({type,text:hide(text),result,match})}).catch(()=>{})}catch{}}
+/* ===== 도우미: FAQ의 질문과 키워드로 찾습니다. 새 답을 지어내지 않습니다 ===== */
+const nz=t=>t.toLowerCase().replace(/[^0-9a-z가-힣]/g,'');
+const STOP=new Set('어떻게 언제 어디 어디서 무엇 뭐 뭔가요 되나요 하나요 인가요 있나요 해요 돼요 되요 알려줘 알려주세요 궁금 궁금해요 문의 질문 연말정산 공제 가능 가능한가요 받을 수 있어요 해야 하면 경우 대한 관련 방법 제가 저는 우리 올해 그럼 혹시'.split(' '));
+const stem=w=>{const x=w.replace(/(인데요|했는데요|했는데|는데요|는데|한테|에서|으로|까지|부터|이랑|하고|나요|가요|어요|아요|해요|돼요|되나|은|는|이|가|을|를|도|에|로|요|의|만|과|와)$/,'');return x.length>1?x:w};
+const grams=t=>{const g=new Set();for(let i=0;i<t.length-1;i++)g.add(t.slice(i,i+2));return g};
+const IDX=FAQ.map(f=>{const k=f.k.split(',').map(nz).filter(Boolean),q=nz(f.q);return{k,q,g:grams(q),all:q+' '+k.join(' ')}});
+const df=t=>IDX.filter(x=>x.all.includes(t)).length||1;
+function find(t){
+ const n=nz(t);if(!n)return[];
+ const tk=[...new Set(t.split(/\s+/).map(nz).filter(w=>w&&!STOP.has(w)).map(stem).filter(w=>w.length>1&&!STOP.has(w)))],ng=grams(n),W=tk.map(w=>1.6/Math.sqrt(df(w))+.5);
+ return IDX.map((x,i)=>{let p=0;
+  for(const k of x.k)if(k.length>1&&n.includes(k))p+=(3+k.length)*(1.2/Math.sqrt(df(k))+.35);
+  tk.forEach((w,j)=>{if(x.k.some(k=>k.includes(w)))p+=(1.5+w.length)*W[j];if(x.q.includes(w))p+=(2+w.length)*W[j]});
+  let h=0;for(const g of ng)if(x.g.has(g))h++;p+=n===x.q?99:h/Math.max(4,(ng.size+x.g.size)/2)*7;
+  return[i,p]}).filter(x=>x[1]>2.6).sort((a,b)=>b[1]-a[1])}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=e=>{$('log').append(e);const l=$('log');l.scrollTop=e.offsetTop-l.offsetTop-12;return e};
+const chips=l=>{const d=el('div','ch');for(const[t,fn,c]of l){const b=el('button',c||'',t);b.type='button';b.onclick=fn;d.append(b)}return d};
+const cats=[...new Set(FAQ.map(f=>f.c))];
+const qc=is=>is.map(i=>[FAQ[i].q,()=>{say(el('div','u',FAQ[i].q));log('질문 누름',FAQ[i].q,'찾음',FAQ[i].q);answer(i)}]);
+function hello(){$('log').replaceChildren();const b=el('div','b');b.append(el('div','','궁금한 내용을 짧게 적거나 주제를 눌러주세요. 이름, 사번, 주민등록번호 같은 개인정보는 적지 마세요.'),...(LOG?[el('div','m','입력한 내용은 FAQ 개선을 위해 기록됩니다. 누가 적었는지는 기록하지 않습니다.')]:[]),chips(cats.map(c=>[c,()=>{say(el('div','u',c));const d=el('div','b');d.append(el('div','','어떤 내용이 궁금하세요?'),chips(qc(FAQ.map((f,i)=>i).filter(i=>FAQ[i].c===c))));say(d)}])));say(b);$('log').scrollTop=0}
+function answer(i,alt=[]){const f=FAQ[i],d=el('div','b');d.append(el('h4','',f.q),el('div','',f.a));
+ if(f.w)d.append(el('div','tbd','HR팀에서 확인 중인 내용이 있습니다'));
+ if(f.s){const m=el('div','m','근거: ');if(f.u){const a=el('a','',f.s);a.href=f.u;a.target='_blank';a.rel='noopener';m.append(a)}else m.append(f.s);if(f.b)m.append('. 작년 기준 자료입니다');d.append(m)}
+ d.append(chips([['바로가기: '+f.gn,()=>{location.hash='#'+f.g;if(innerWidth<900)bot(false)},'f']]));
+ const rel=FAQ.map((x,k)=>k).filter(k=>k!==i&&FAQ[k].c===f.c),st=rel.findIndex(k=>k>i),r3=[...rel.slice(Math.max(st,0)),...rel];
+ d.append(el('div','m','함께 보는 질문'),chips(qc([...new Set([...alt,...r3])].slice(0,3))));say(d)}
+function ask(t){say(el('div','u',t));const h=find(t);
+ if(!h.length){log('검색',t,'못 찾음');const d=el('div','b');d.append(el('div','','맞는 답을 찾지 못했습니다. 단어를 짧게 바꿔보세요. 예: 월세, 안경, 전 직장'),el('div','m','e-HR 입력과 서류는 HR팀 메일로, 공제가 되는지는 국세상담센터 126으로 물어봐주세요.'),chips([['주제에서 고르기',hello]]));say(d);return}
+ const odd=h[0][1]<10&&t.split(/\s+/).map(nz).filter(w=>w.length>1&&!STOP.has(w)).map(stem).some(w=>w.length>1&&!STOP.has(w)&&!IDX.some(x=>x.all.includes(w)||x.k.some(k=>k.length>1&&w.includes(k))));
+ if(!odd&&(h.length===1||h[0][1]>h[1][1]*1.5)){log('검색',t,'찾음',FAQ[h[0][0]].q);answer(h[0][0],h.slice(1,3).map(x=>x[0]));return}
+ log('검색',t,'후보만 보여줌',h.slice(0,4).map(x=>FAQ[x[0]].q).join(' / '));
+ const d=el('div','b');d.append(el('div','',odd?'딱 맞는 답은 없습니다. 이 중에 비슷한 질문이 있나요?':'이 중에 찾는 질문이 있나요?'),chips([...qc(h.slice(0,4).map(x=>x[0])),['없어요',()=>{say(el('div','u','없어요'));log('없어요 누름',t,'못 찾음');const n=el('div','b');n.append(el('div','','e-HR 입력과 서류는 HR팀 메일로, 공제가 되는지는 국세상담센터 126으로 물어봐주세요.'),chips([['주제에서 고르기',hello]]));say(n)}]]));say(d)}
+function bot(o){$('bot').hidden=!o;$('fab').hidden=o;$('fab').setAttribute('aria-expanded',o);if(o){if(!$('log').children.length)hello();innerWidth>899?$('bi').focus():$('bt').focus()}else $('fab').focus({preventScroll:true})}
+$('fab').onclick=()=>bot(true);$('bx').onclick=()=>bot(false);$('bhome').onclick=hello;
+$('bot').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')bot(false)});
+$('bf').onsubmit=e=>{e.preventDefault();const t=$('bi').value.trim();if(!t)return;$('bi').value='';ask(t)};
+let near=false,view='home';
+function jump(){const b=$('jump'),t=view==='docs'&&S.q.length?'docRes':view==='download'&&S.job&&S.m.length?'dlRes':'';
+ b.hidden=!t||near;b.dataset.t=t;b.textContent='결과 보기: '+(t?$(t).querySelector('h2').textContent:'')}
+const seen=new IntersectionObserver(es=>{for(const e of es)if(!$('v-'+view).hidden&&$('v-'+view).contains(e.target))near=e.isIntersecting;jump()},{rootMargin:'0px 0px -120px 0px'});
+$('jump').onclick=()=>$($('jump').dataset.t)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const flip=(l,v)=>l.includes(v)?l.filter(x=>x!==v):[...l,v];
+document.addEventListener('click',e=>{const go=e.target.closest('a[data-go]');if(go){S.s=G.findIndex(y=>y.st===+go.dataset.go)+1;guide()}const b=e.target.closest('button[id]');if(!b)return;const d=b.dataset;
+ if(d.q){ if(d.q==='none')S.q=S.q.includes('none')?[]:['none'];
+  else{S.q=flip(S.q.filter(x=>x!=='none'),d.q);S.q=S.q.filter(x=>{const p=Q.find(q=>q[0]===x)[3];return !p||S.q.includes(p)})}docs();if(d.q==='loan'&&S.q.includes('loan')){jump();mort();return}}
+ else if(b.id==='back'){S.s=at(S.m.length===12?'full':'gap');guide();location.hash='#guide';return}
+ else if(b.id==='pr1'){pre();return}
+ else if(d.mort){mort();return}
+ else if(b.id==='ego'){$('egd').showModal();return}
+ else if(b.id==='prev'){$('must').showModal();$('must').scrollTop=0;return}
+ else if(d.j){S.job=d.j;S.m=[];down();if(d.j==='yes'){jump();$('must').showModal();$('must').scrollTop=0;return}}
+ else if(d.to){move(+d.to);if(b.id==='skip')$('car').scrollIntoView({block:'nearest'});$(b.id)?.focus({preventScroll:true});return}
+ else if(b.id==='gp'||b.id==='gn'){b.id==='gn'?next():move(S.s-1);return}
+ else if(d.m){S.m=flip(S.m,+d.m);down()}
+ else if(b.id==='mAll'){S.m=[1,2,3,4,5,6,7,8,9,10,11,12];down()}
+ else if(b.id==='mNone'){S.m=[];down()}
+ else if(b.id==='wipe'){S={q:[],job:'',m:[],s:1};$('log').replaceChildren();guide();docs();down();b.textContent='모두 지웠습니다';setTimeout(()=>b.textContent='고른 내용 모두 지우기',2000)}
+ else return;
+ jump();$(b.id)?.focus({preventScroll:true})});
+function route(){const v=['guide','docs','download','changes','help'].find(x=>'#'+x===location.hash)||'home';view=v;near=false;
+ for(const x of['home','guide','docs','download','changes','help'])$('v-'+x).hidden=x!==v;
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);for(const x of['docRes','dlRes']){seen.unobserve($(x));seen.observe($(x))}jump()}
+addEventListener('hashchange',route);
+function start(d){if(d&&d.q)S=d;$('allT').textContent=`서류 ${Object.keys(D).length}종 전체 보기`;$('all').innerHTML=Object.keys(D).map(item).join('');home();guide();docs();down();route()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
