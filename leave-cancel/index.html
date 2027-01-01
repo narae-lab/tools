@@ -40,6 +40,9 @@ label.inl{font-size:14px;display:flex;align-items:center;gap:6px}
 input[type=date],input[type=month],select{border:1px solid #c5c6c8;border-radius:3px;padding:6px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a2b2d;color:#fff;padding:9px 16px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:.95}
+#modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#modes button{font-size:15px;padding:9px 20px;font-weight:600}
+#modes button[aria-pressed=true]{background:#494a4c;color:#fff;border-color:#494a4c}
 #ehrBox{margin-top:12px;padding:10px 12px;border:1px solid var(--warnline);background:var(--warn);border-radius:4px;flex-wrap:wrap;cursor:pointer}
 #ehrBox:has(:checked){border-color:var(--ok);background:#eaf5ee}
 #ehrDone{width:18px;height:18px;margin:0}
@@ -49,6 +52,8 @@ details summary{cursor:pointer;font-size:13px;color:#555}
 <body>
 <header><h1>연차 취소 회신 도우미</h1><span>e-HR 캡처 → 회신메일 본문 · 엑셀 기록</span></header>
 <main>
+
+<div id="modes" role="group" aria-label="처리 종류"><button data-mode="cancel">연차 취소</button><button data-mode="force">강제반영</button><span class="note" id="modeNote"></span></div>
 
 <section>
   <h2>① e-HR 일근태관리 캡처 붙여넣기</h2>
@@ -74,7 +79,7 @@ details summary{cursor:pointer;font-size:13px;color:#555}
   <div class="row"><h2>③ 회신메일 본문</h2><span class="spacer"></span><button id="copyMail" class="primary">메일 본문 복사</button></div>
   <p class="sub">같은 사람 · 같은 근태 · 날짜가 하루씩 이어지는 건은 한 줄로 합쳐요. 복사한 뒤 회신 메일 본문에 붙여넣으세요. (서명은 Outlook이 자동으로 넣어요)</p>
   <div class="mailbox" id="mail"></div>
-  <label class="inl" id="ehrBox"><input type="checkbox" id="ehrDone"> <b>e-HR에서 삭제 완료</b> <span class="note">e-HR에서 삭제 버튼까지 눌렀는지 확인하고 체크해 주세요. 체크해야 복사·저장이 돼요.</span></label>
+  <label class="inl" id="ehrBox"><input type="checkbox" id="ehrDone"> <b id="ehrLabel"></b> <span class="note" id="ehrNote"></span></label>
   <div class="row" style="margin-top:14px">
     <label class="inl">요청일 <input type="date" id="reqDate"></label>
     <button id="copyRows">엑셀 행 복사</button>
@@ -91,7 +96,7 @@ details summary{cursor:pointer;font-size:13px;color:#555}
   </div>
   <p class="sub">이 PC · 이 브라우저에 자동 저장돼요. 브라우저 기록(사이트 데이터)을 지우면 사라지니 <b>매월 엑셀로 내려받아 두세요.</b></p>
   <table class="grid" id="recTbl">
-    <thead><tr><th>사번</th><th>성함</th><th>시작일</th><th>종료일</th><th>근태</th><th>일수</th><th>요청일</th><th>취소여부</th><th style="width:60px"></th></tr></thead>
+    <thead><tr><th>사번</th><th>성함</th><th>시작일</th><th>종료일</th><th>근태</th><th>일수</th><th>요청일</th><th id="flagHead"></th><th style="width:60px"></th></tr></thead>
     <tbody></tbody>
   </table>
   <details style="margin-top:12px"><summary>다른 PC로 옮기거나 지워진 기록 되살리기</summary>
@@ -114,8 +119,19 @@ const KINDS = Object.keys(UNITS);
 // 띄어쓰기·쉼표·괄호 모양이 달라도 같은 근태명으로 찾기 위한 비교용 이름
 const kindKey = s=>String(s||'').replace(/[（]/g,'(').replace(/[）]/g,')').replace(/[\s,.，、。·]/g,'');
 const KIND_BY_KEY = new Map(KINDS.map(k=>[kindKey(k),k]));
-const LS_WORK = 'leaveCancel.work.v1', LS_REC = 'leaveCancel.records.v1';
-const HEAD = ['사번','성함','시작일','종료일','근태','일수','요청일','취소여부'];
+/* 처리 종류별 설정. 작업 표와 보관함은 종류별로 따로 저장 (연차 취소는 기존 저장 이름 그대로) */
+const MODES = {
+  cancel:{work:'leaveCancel.work.v1',rec:'leaveCancel.records.v1',flag:'취소여부',sheet:'연차취소자',
+    note:'e-HR에서 삭제한 근태의 완료 회신을 만들어요.',
+    check:'e-HR에서 삭제 완료',checkNote:'e-HR에서 삭제 버튼까지 눌렀는지 확인하고 체크해 주세요. 체크해야 복사·저장이 돼요.',
+    warn:'e-HR에서 삭제했는지 확인하고 체크해 주세요'},
+  force:{work:'leaveForce.work.v1',rec:'leaveForce.records.v1',flag:'반영여부',sheet:'강제반영자',
+    note:'e-HR에 담당자가 직접 넣은 근태의 완료 회신을 만들어요.',
+    check:'e-HR에 반영 완료',checkNote:'e-HR에 저장까지 됐는지 확인하고 체크해 주세요. 체크해야 복사·저장이 돼요.',
+    warn:'e-HR에 반영했는지 확인하고 체크해 주세요'}
+};
+let mode='cancel', M=MODES.cancel, LS_WORK=M.work, LS_REC=M.rec;
+const head = ()=>['사번','성함','시작일','종료일','근태','일수','요청일',M.flag];
 document.getElementById('kinds').innerHTML = KINDS.map(k=>`<option value="${k}">`).join('');
 
 /* ---------- 저장소 ---------- */
@@ -159,20 +175,61 @@ function diffCount(a,b){let prev=[...Array(b.length+1).keys()];
   return prev[b.length]}
 function longKind(raw){const s=kindKey(raw);return LONG_KINDS.find(k=>{const key=kindKey(k);return diffCount(s.slice(0,key.length),key)<=2})}
 
+/* ---------- 숫자 다시 읽기 ----------
+   e-HR 글꼴의 7이 '?'로 읽혀 27일이 2일이 되는 일이 있어, 사번·일자 칸만 잘라 숫자 전용으로 두 번 더 읽고
+   세 번 중 두 번 이상 같을 때만 확정. 아니면 끝에 ?를 붙여 노란 칸으로 남김 */
+function fullDate(t){const m=String(t).replace(/\s/g,'').match(/^(20\d{2})[.\-,·_]?(\d{2})[.\-,·_]?(\d{2})[.,_]*$/);return m?normDate(m[1]+'.'+m[2]+'.'+m[3]):null}
+const fullEmp=t=>(String(t).replace(/[\s.]/g,'').match(/^\d{7}$/)||[null])[0];
+function findBoxes(data){  // 줄마다 사번·일자 글자의 위치
+  const out=[];
+  for(const ln of data.lines||[]){
+    const sy=(ln.words||[]).flatMap(w=>w.symbols||[]);const t=sy.map(x=>x.text[0]||' ').join('');
+    const e=t.match(/\d[\d?]{6}(?=[^\d?])/);if(!e)continue;
+    const off=e.index+7,d=t.slice(off).match(/20\d{2}[.\-,·_]?\d{1,2}[.\-,·_]?[\d?]{1,3}/);if(!d)continue;
+    const box=(i,n)=>{const b=sy.slice(i,i+n).map(x=>x.bbox);return{x0:Math.min(...b.map(q=>q.x0)),y0:Math.min(...b.map(q=>q.y0)),x1:Math.max(...b.map(q=>q.x1)),y1:Math.max(...b.map(q=>q.y1))}};
+    out.push({key:e[0],emp:box(e.index,7),date:box(off+d.index,d[0].length)});
+  }
+  return out;
+}
+async function reread(w,img,box,scale,z,parse){
+  const pad=4,x=box.x0/scale-pad,y=box.y0/scale-pad,wd=(box.x1-box.x0)/scale+pad*2,h=(box.y1-box.y0)/scale+pad*2;
+  const c=document.createElement('canvas');c.width=Math.round(wd*z)+40;c.height=Math.round(h*z)+40;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.filter='grayscale(1)';
+  g.drawImage(img,x,y,wd,h,20,20,wd*z,h*z);
+  return parse((await w.recognize(c)).data.text.trim());
+}
+function vote(reads,raw){for(const v of reads)if(v&&reads.filter(x=>x===v).length>=2)return v;
+  return String(reads.find(Boolean)||raw).replace(/\?*$/,'?')}
+async function confirmDigits(w,img,data,scale,rows){
+  const boxes=findBoxes(data);
+  await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.'});
+  try{
+    for(const row of rows){
+      const at=boxes.findIndex(b=>b.key===row.emp);
+      if(at<0){row.date=row.date.replace(/\?*$/,'?');continue}   // 위치를 못 찾으면 확인 필요로 남김
+      const [bx]=boxes.splice(at,1);
+      for(const [f,parse] of [['emp',fullEmp],['date',fullDate]]){
+        const a=await reread(w,img,bx[f],scale,2,parse),b=await reread(w,img,bx[f],scale,4,parse);
+        row[f]=vote([parse(row[f]),a,b],row[f]);
+      }
+    }
+  }finally{await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''})}
+}
+
 /* ---------- OCR 결과 → 행 ---------- */
 function parseText(text){
   const out=[];
   for(let line of text.split(/\n/)){
     line=line.replace(/[，、。]/g,' ');
-    const em=line.match(/(?<!\d)(\d{7})(?!\d)/); if(!em)continue;
+    const em=line.match(/(?<![\d?])(\d[\d?]{6})(?![\d?])/); if(!em)continue;
     const after=line.slice(em.index+7);
-    const dm=after.match(/(20\d{2})\s*[.\-,·_]\s*(\d{1,2})\s*[.\-,·_]\s*(\d{1,2})/); if(!dm)continue;
+    const dm=after.match(/(20\d{2})\s*[.\-,·_]\s*(\d{1,2})\s*[.\-,·_]\s*(\d{1,2}|\d?\?)(?!\d)/); if(!dm)continue;
     const nameZone=after.slice(0,dm.index);
     const nm=nameZone.match(/[가-힣]{2,5}/);
     const rest=after.slice(dm.index+dm[0].length).replace(/^[^가-힣]*/,'');
     const kindRaw=(rest.split(/\s{2,}/)[0]||'').trim();
     const kind=longKind(rest)||normKind(kindRaw);
-    out.push({id:uid(),emp:em[1],name:nm?nm[0]:'',date:normDate(dm[0])||dm[0],kind,days:UNITS[kind]??''});
+    out.push({id:uid(),emp:em[1],name:nm?nm[0]:'',date:fullDate(dm[0]+(/^\?/.test(after.slice(dm.index+dm[0].length))?'?':''))||dm[0].replace(/\?*$/,'?'),kind,days:UNITS[kind]??''});
   }
   return out;
 }
@@ -197,9 +254,9 @@ function preprocess(img){
   x.putImageData(d,0,0);return c;
 }
 function setStatus(m,cls){const s=$('#status');s.textContent=m;s.className=cls||''}
-let busy=Promise.resolve();
+let busy=Promise.resolve(), reading=0;
 function handleFiles(files){
-  for(const f of files){ if(!f.type.startsWith('image/'))continue; busy=busy.then(()=>ocrOne(f)); }
+  for(const f of files){ if(!f.type.startsWith('image/'))continue; reading++;busy=busy.then(()=>ocrOne(f)).finally(()=>{reading--}); }
 }
 async function ocrOne(file){
   const url=URL.createObjectURL(file);
@@ -211,6 +268,7 @@ async function ocrOne(file){
     setStatus('글자를 읽는 중이에요…');
     const r=await w.recognize(preprocess(img));
     const rows=parseText(r.data.text);
+    await confirmDigits(w,img,r.data,img.naturalWidth>2200?2:3,rows);
     let added=0,dup=0;
     for(const row of rows){
       if(work.some(x=>x.emp===row.emp&&x.date===row.date&&x.kind===row.kind)){dup++;continue}
@@ -264,7 +322,7 @@ $('#clearWork').onclick=()=>{if(!work.length||!confirm('②의 인식 결과를 
 
 /* ---------- 합치기 ---------- */
 function merged(){
-  const valid=work.filter(r=>normDate(r.date));
+  const valid=work.filter(r=>normDate(r.date)===r.date);
   const groups={};
   for(const r of valid){const k=r.emp+'|'+r.kind;(groups[k]=groups[k]||[]).push(r)}
   const out=[];
@@ -286,7 +344,7 @@ function merged(){
 const F="font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt;";
 // 연차·반차·반반차만 있으면 '연차', 다른 근태가 하나라도 섞이면 '근태'
 const ANNUAL=/^(연차|반차|반반차)(\(1년미만\))?$/;
-const doneLine=rows=>`아래 일자에 대하여 ${rows.every(r=>ANNUAL.test(r.kind))?'연차':'근태'} 취소처리 완료되었습니다. 참고 바랍니다.`;
+const doneLine=rows=>mode==='force'?'요청하신 근태가 아래와 같이 반영 완료되었습니다. 참고 바랍니다.':`아래 일자에 대하여 ${rows.every(r=>ANNUAL.test(r.kind))?'연차':'근태'} 취소처리 완료되었습니다. 참고 바랍니다.`;
 function mailHTML(rows){
   const th=`style="${F}border:1px solid #000;padding:4px 14px;text-align:center;font-weight:bold;"`;
   const td=`style="${F}border:1px solid #000;padding:4px 14px;text-align:center;"`;
@@ -309,7 +367,7 @@ async function copyRich(html,text){
 /* e-HR 삭제 확인: 새 건이 들어오거나 저장·비우기를 하면 체크가 풀림 (새로고침해도 풀림) */
 function resetEhr(){$('#ehrDone').checked=false}
 function ehrOk(){if($('#ehrDone').checked)return true;
-  toast('e-HR에서 삭제했는지 확인하고 체크해 주세요');$('#ehrBox').scrollIntoView({block:'center'});$('#ehrDone').focus();return false}
+  toast(M.warn);$('#ehrBox').scrollIntoView({block:'center'});$('#ehrDone').focus();return false}
 function hasProblems(){return work.some(r=>Object.values(checks(r)).some(Boolean))}
 $('#copyMail').onclick=async()=>{const m=merged();if(!m.length)return toast('복사할 내용이 없어요');if(!ehrOk())return;
   if(hasProblems()&&!confirm('②에 노란 칸(확인 필요)이 남아 있어요. 그래도 복사할까요?'))return;
@@ -345,24 +403,34 @@ $('#month').onchange=renderRecs;
 $('#recTbl').addEventListener('click',e=>{const id=e.target.dataset.rdel;if(!id)return;const r=recs.find(x=>x.id===id);
   if(!confirm(`${r.name}(${r.emp}) ${r.start} ${r.kind} 기록을 삭제할까요?`))return;recs=recs.filter(x=>x.id!==id);save(LS_REC,recs);renderRecs()});
 function download(rows,fname){
-  const aoa=[HEAD,...rows.sort((a,b)=>b.req.localeCompare(a.req)).map(r=>[r.emp,r.name,r.start,r.end,r.kind,Number(r.days),r.req,Number(r.cancel)])];
+  const aoa=[head(),...rows.sort((a,b)=>b.req.localeCompare(a.req)).map(r=>[r.emp,r.name,r.start,r.end,r.kind,Number(r.days),r.req,Number(r.cancel)])];
   const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[10,10,12,12,16,6,12,8].map(w=>({wch:w}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'연차취소자');XLSX.writeFile(wb,fname);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,M.sheet);XLSX.writeFile(wb,fname);
 }
-$('#dlMonth').onclick=()=>{const m=$('#month').value;const rs=recs.filter(r=>r.req.slice(0,7)===m);if(!rs.length)return toast('이 달 기록이 없어요');download(rs,`연차취소자_${m}.xlsx`)};
-$('#dlAll').onclick=()=>{if(!recs.length)return toast('기록이 없어요');download([...recs],`연차취소자_전체_${today()}.xlsx`)};
+$('#dlMonth').onclick=()=>{const m=$('#month').value;const rs=recs.filter(r=>r.req.slice(0,7)===m);if(!rs.length)return toast('이 달 기록이 없어요');download(rs,`${M.sheet}_${m}.xlsx`)};
+$('#dlAll').onclick=()=>{if(!recs.length)return toast('기록이 없어요');download([...recs],`${M.sheet}_전체_${today()}.xlsx`)};
 $('#importX').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets['연차취소자']||wb.Sheets[wb.SheetNames[0]];
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[M.sheet]||wb.Sheets[wb.SheetNames[0]];
     const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});const h=rows[0].map(String);
-    if(HEAD.some((x,i)=>h[i]!==x))return toast('이 도구에서 내려받은 형식(사번~취소여부)이 아니에요');
+    if(head().some((x,i)=>h[i]!==x))return toast(`이 도구에서 내려받은 ${M.sheet} 엑셀(사번~${M.flag})이 아니에요`);
     const keys=new Set(recs.map(recKey));let n=0,skip=0;
     for(const r of rows.slice(1)){if(!r[0])continue;const o={id:uid(),emp:String(r[0]),name:r[1],start:r[2],end:r[3],kind:r[4],days:Number(r[5]),req:r[6],cancel:Number(r[7])||1};
       if(keys.has(recKey(o))){skip++;continue}keys.add(recKey(o));recs.push(o);n++}
     save(LS_REC,recs);renderRecs();toast(`${n}건 불러왔어요${skip?` (중복 ${skip}건 건너뜀)`:''}`);
   }catch(err){console.error(err);toast('엑셀을 읽지 못했어요')}});
 
+/* ---------- 처리 종류 전환 ---------- */
+function setMode(m){
+  mode=m;M=MODES[m];LS_WORK=M.work;LS_REC=M.rec;work=load(LS_WORK);recs=load(LS_REC);
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  $('#modeNote').textContent=M.note;$('#ehrLabel').textContent=M.check;$('#ehrNote').textContent=M.checkNote;$('#flagHead').textContent=M.flag;
+  resetEhr();$('#thumbs').innerHTML='';setStatus('');$('#month').innerHTML='';renderAll();
+}
+$('#modes').addEventListener('click',e=>{const m=e.target.dataset.mode;if(!m||m===mode)return;
+  if(reading)return toast('글자를 읽는 중이에요. 끝난 뒤에 바꿔 주세요');setMode(m)});
+
 function renderAll(){renderWork();renderMail();renderRecs()}
-renderAll();
+setMode('cancel');
 </script>
 </body>
 </html>
