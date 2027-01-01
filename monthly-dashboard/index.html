@@ -480,6 +480,31 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column}
 @media(max-width:900px){.imp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.parallel{grid-template-columns:1fr}.track-head{display:none}.track-row{grid-template-columns:1fr}.flow-row{grid-template-columns:82px 1fr}}
 @media(max-width:620px){.ov{padding:16px 12px 30px}.imp-grid{grid-template-columns:1fr}.flow-row{grid-template-columns:1fr}.flow-time{justify-content:flex-start;padding:2px 0}.track-row{grid-template-columns:1fr}}
 
+.nt-bar{display:flex;align-items:center;gap:4px;padding:5px 10px;border-bottom:1px solid #f0eeea;flex-wrap:wrap}
+.nt-bar button{min-width:28px;height:26px;border:1px solid #dedbd5;border-radius:6px;background:#fff;color:#4b4945;font:13px inherit;font-family:inherit;cursor:pointer;padding:0 7px}
+.nt-bar button:hover{border-color:#7BA7D4}.nt-bar button.on{background:#e9f2fb;border-color:#7BA7D4}
+.nt-bar .sw{width:16px;height:14px;border-radius:3px;display:inline-block;vertical-align:-2px}
+.nt-ed{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;resize:vertical;min-height:80px;height:320px}
+.nt-ed:empty:before{content:attr(data-ph);color:#bbb}
+.nt-ed mark{color:inherit;border-radius:2px}
+textarea.item-txt-edit{flex:1;min-width:0;width:100%;border:none;background:transparent;font-size:15px;font-family:inherit;color:#2a2a28;outline:none;padding:1px 4px;border-radius:5px;line-height:1.5;resize:none;overflow:hidden;display:block;field-sizing:content}
+.cr.done textarea.item-txt-edit{color:#b8b5ae;text-decoration:line-through;text-decoration-color:#4a4845}
+textarea.item-txt-edit:focus{background:#f8f4f3;box-shadow:inset 0 -2px 0 #7BA7D4}
+textarea.sp-edit-input{resize:none;overflow:hidden;display:block;field-sizing:content;line-height:1.45}
+.sp-editing .xl-gub-td{width:84px!important}.sp-editing .xl-hang-td{width:170px!important}.sp-editing table.xlt{table-layout:fixed;width:100%}.sp-editing .xl-cb-td{width:48px}.sp-editing .xl-bigo-td{width:170px}
+.penbtn{border:none;background:none;color:#b9b5ae;cursor:pointer;font-size:14px;padding:3px 5px;border-radius:4px;flex-shrink:0}.penbtn:hover,.penbtn.on{color:#466f98;background:#eef5fc}
+.sub-ed{width:100%;margin-top:5px;border:1px dashed #b9cadb;border-radius:6px;padding:6px 8px;font:12.5px/1.5 inherit;font-family:inherit;color:#555;resize:vertical;background:#fbfdff;min-height:52px;outline:none}
+.sub-ed-l{display:block;font-size:11.5px;color:#6b8299;margin-top:6px}
+.ro{margin:6px 0 2px 4px;font-size:13px}.ro-sec{padding:4px 14px 10px}
+.ro-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ro button{border:1px solid #cbd9e6;background:#f4f8fc;color:#3f668c;border-radius:6px;font:12.5px inherit;font-family:inherit;padding:4px 9px;cursor:pointer;white-space:nowrap}
+.ro button:hover{border-color:#7BA7D4}.ro button.x{border-color:#e6cfc9;background:#fff;color:#a4503f}
+.ro-b{margin-top:6px;border:1px solid #dfe5ea;border-radius:8px;background:#fff;overflow:auto;max-width:560px}
+.ro-b table{border-collapse:collapse;width:100%}.ro-b th{font-size:11.5px;color:#7d8790;text-align:left;font-weight:600;background:#f8fafb}
+.ro-b th,.ro-b td{padding:6px 10px;border-bottom:1px solid #eef1f3}.ro-b tr:last-child td{border-bottom:0}.ro-b td:last-child{text-align:right;white-space:nowrap}
+.ro-b td.no{font-variant-numeric:tabular-nums;user-select:all}
+.ro-b input{width:100%;min-width:70px;border:1px dashed #b9cadb;border-radius:5px;padding:4px 6px;font:13px inherit;font-family:inherit;outline:none}
+.ro-ok{color:#3c8254;font-size:12px}
 </style>
 </head>
 <body>
@@ -509,7 +534,7 @@ body{overflow:hidden;height:100vh;display:flex;flex-direction:column}
   <aside class="fixed-right" id="fixedRight">
     <div class="fr-sec">
       <div class="fr-hdr">&#128203; 전반적인 특이사항</div>
-      <textarea class="fr-note" id="globalNote" placeholder="이번 달 전체 특이사항..." oninput="saveNote(this.value)" onmouseup="var h=this.style.height;if(h)localStorage.setItem('globalNote_h',h)"></textarea>
+      <div class="nt-bar" id="noteBar"></div><div class="fr-note nt-ed" id="globalNote" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="전반적인 특이사항" data-ph="이번 달 전체 특이사항..."></div>
     </div>
     <div class="fr-sec" id="amtArea"></div>
     <div class="fr-sec" id="freeMemoArea" style="display:block">
@@ -607,7 +632,7 @@ var Cloud=(function(){
     try{start(await unlock(k.data.key));}catch(e){gate('화면을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.','다시 시도',function(){location.reload();});}
   }
   async function unlock(key){
-    var res=await fetch('./app-a719403082.bin');if(!res.ok)throw new Error('app');
+    var res=await fetch('./app-690e1e3d67.bin');if(!res.ok)throw new Error('app');
     var buf=new Uint8Array(await res.arrayBuffer()),raw=Uint8Array.from(atob(key),function(c){return c.charCodeAt(0);});
     var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))));
