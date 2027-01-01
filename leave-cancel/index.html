@@ -40,6 +40,9 @@ label.inl{font-size:14px;display:flex;align-items:center;gap:6px}
 input[type=date],input[type=month],select{border:1px solid #c5c6c8;border-radius:3px;padding:6px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a2b2d;color:#fff;padding:9px 16px;border-radius:5px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:.95}
+#ehrBox{margin-top:12px;padding:10px 12px;border:1px solid var(--warnline);background:var(--warn);border-radius:4px;flex-wrap:wrap;cursor:pointer}
+#ehrBox:has(:checked){border-color:var(--ok);background:#eaf5ee}
+#ehrDone{width:18px;height:18px;margin:0}
 details summary{cursor:pointer;font-size:13px;color:#555}
 </style>
 </head>
@@ -71,6 +74,7 @@ details summary{cursor:pointer;font-size:13px;color:#555}
   <div class="row"><h2>③ 회신메일 본문</h2><span class="spacer"></span><button id="copyMail" class="primary">메일 본문 복사</button></div>
   <p class="sub">같은 사람 · 같은 근태 · 날짜가 하루씩 이어지는 건은 한 줄로 합쳐요. 복사한 뒤 회신 메일 본문에 붙여넣으세요. (서명은 Outlook이 자동으로 넣어요)</p>
   <div class="mailbox" id="mail"></div>
+  <label class="inl" id="ehrBox"><input type="checkbox" id="ehrDone"> <b>e-HR에서 삭제 완료</b> <span class="note">e-HR에서 삭제 버튼까지 눌렀는지 확인하고 체크해 주세요. 체크해야 복사·저장이 돼요.</span></label>
   <div class="row" style="margin-top:14px">
     <label class="inl">요청일 <input type="date" id="reqDate"></label>
     <button id="copyRows">엑셀 행 복사</button>
@@ -103,8 +107,13 @@ details summary{cursor:pointer;font-size:13px;color:#555}
 <script>
 'use strict';
 /* ---------- 기준값 ---------- */
-const UNITS = {'연차':1,'연차(1년미만)':1,'반차':0.5,'반차(1년미만)':0.5,'반반차':0.25,'반반차(1년미만)':0.25};
+const UNITS = {'연차':1,'연차(1년미만)':1,'반차':0.5,'반차(1년미만)':0.5,'반반차':0.25,'반반차(1년미만)':0.25,
+  '난임치료휴가(유급)':1,'병가':1,'본인결혼':1,'부모,배우자부모 칠순':1,'부모회갑':1,'연중휴가':1,'자녀출산(배우자)':1,
+  '장기근속포상휴가(10년)':1,'조부모,외조부모,배우자조부모 사망':1,'태아검진':1,'형제자매,배우자형제자매 사망':1,'훈련':1};
 const KINDS = Object.keys(UNITS);
+// 띄어쓰기·쉼표·괄호 모양이 달라도 같은 근태명으로 찾기 위한 비교용 이름
+const kindKey = s=>String(s||'').replace(/[（]/g,'(').replace(/[）]/g,')').replace(/[\s,.，、。·]/g,'');
+const KIND_BY_KEY = new Map(KINDS.map(k=>[kindKey(k),k]));
 const LS_WORK = 'leaveCancel.work.v1', LS_REC = 'leaveCancel.records.v1';
 const HEAD = ['사번','성함','시작일','종료일','근태','일수','요청일','취소여부'];
 document.getElementById('kinds').innerHTML = KINDS.map(k=>`<option value="${k}">`).join('');
@@ -132,7 +141,7 @@ function nextDay(s){const d=dateObj(s);d.setDate(d.getDate()+1);return normDate(
 function normKind(raw){
   let s=String(raw||'').replace(/\s+/g,'').replace(/[（]/g,'(').replace(/[）]/g,')');
   if(!s)return '';
-  if(KINDS.includes(s))return s;
+  const known=KIND_BY_KEY.get(kindKey(s));if(known)return known;
   const under=/미만|1년|년미|녀미|1넌/.test(s);
   const base=s.replace(/\(.*$/,'');
   let k=null;
@@ -142,6 +151,13 @@ function normKind(raw){
   if(!k)return s;               // 알 수 없는 근태는 그대로 두고 노란색 표시
   return under?k+'(1년미만)':k;
 }
+
+// 이름에 띄어쓰기가 있는 긴 근태명: 두 글자까지 잘못 읽혀도 찾음 (뒤에 다른 열이 붙어 있어도 됨)
+const LONG_KINDS=KINDS.filter(k=>k.includes(' '));
+function diffCount(a,b){let prev=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+  return prev[b.length]}
+function longKind(raw){const s=kindKey(raw);return LONG_KINDS.find(k=>{const key=kindKey(k);return diffCount(s.slice(0,key.length),key)<=2})}
 
 /* ---------- OCR 결과 → 행 ---------- */
 function parseText(text){
@@ -155,7 +171,7 @@ function parseText(text){
     const nm=nameZone.match(/[가-힣]{2,5}/);
     const rest=after.slice(dm.index+dm[0].length).replace(/^[^가-힣]*/,'');
     const kindRaw=(rest.split(/\s{2,}/)[0]||'').trim();
-    const kind=normKind(kindRaw);
+    const kind=longKind(rest)||normKind(kindRaw);
     out.push({id:uid(),emp:em[1],name:nm?nm[0]:'',date:normDate(dm[0])||dm[0],kind,days:UNITS[kind]??''});
   }
   return out;
@@ -200,6 +216,7 @@ async function ocrOne(file){
       if(work.some(x=>x.emp===row.emp&&x.date===row.date&&x.kind===row.kind)){dup++;continue}
       work.push(row);added++;
     }
+    if(added)resetEhr();
     save(LS_WORK,work);renderAll();
     if(!rows.length)setStatus('표에서 사번·일자를 찾지 못했어요. 일근태관리 표 부분이 잘 보이게 다시 캡처하거나 "행 직접 추가"로 넣어 주세요.','err');
     else setStatus(`${added}건 추가했어요${dup?` (이미 있는 ${dup}건은 건너뜀)`:''}. 노란 칸을 확인해 주세요.`,'ok');
@@ -241,9 +258,9 @@ $('#workTbl').addEventListener('change',e=>{
   r[i.dataset.f]=v;save(LS_WORK,work);renderAll();
 });
 $('#workTbl').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;work=work.filter(x=>x.id!==id);save(LS_WORK,work);renderAll()});
-$('#addRow').onclick=()=>{work.push({id:uid(),emp:'',name:'',date:'',kind:'연차',days:1});save(LS_WORK,work);renderAll();
+$('#addRow').onclick=()=>{work.push({id:uid(),emp:'',name:'',date:'',kind:'연차',days:1});resetEhr();save(LS_WORK,work);renderAll();
   const ins=$('#workTbl tbody').querySelectorAll('tr:last-child input');ins[0]&&ins[0].focus()};
-$('#clearWork').onclick=()=>{if(!work.length||!confirm('②의 인식 결과를 모두 지울까요?'))return;work=[];save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');renderAll()};
+$('#clearWork').onclick=()=>{if(!work.length||!confirm('②의 인식 결과를 모두 지울까요?'))return;work=[];resetEhr();save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');renderAll()};
 
 /* ---------- 합치기 ---------- */
 function merged(){
@@ -273,10 +290,10 @@ function mailHTML(rows){
   const table=`<table style="border-collapse:collapse;" cellpadding="0" cellspacing="0"><tr>${['사번','성함','시작일','종료일','근태','일수'].map(h=>`<th ${th}>${h}</th>`).join('')}</tr>`+
     rows.map(r=>`<tr><td ${td}>${esc(r.emp)}</td><td ${td}>${esc(r.name)}</td><td ${td}>${esc(r.start)}</td><td ${td}>${esc(r.end)}</td><td ${td}>${esc(r.kind)}</td><td ${td}>${fmtNum(r.days)}</td></tr>`).join('')+`</table>`;
   const p=t=>`<p style="${F}margin:0;">${t}</p>`;
-  return `<div style="${F}">${p('안녕하세요.')}${p('HR팀 정나래입니다.')}${p('&nbsp;')}${p('&nbsp;')}${p('아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.')}${p('&nbsp;')}${table}${p('&nbsp;')}${p('감사합니다.')}${p('정나래 드림')}</div>`;
+  return `<div style="${F}">${p('안녕하세요.')}${p('HR팀 정나래입니다.')}${p('&nbsp;')}${p('아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.')}${p('&nbsp;')}${table}${p('&nbsp;')}${p('감사합니다.')}${p('정나래 드림')}</div>`;
 }
 function mailText(rows){
-  return ['안녕하세요.','HR팀 정나래입니다.','','','아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.','',
+  return ['안녕하세요.','HR팀 정나래입니다.','','아래 일자에 대하여 연차 취소처리 완료되었습니다. 참고 바랍니다.','',
     ['사번','성함','시작일','종료일','근태','일수'].join('\t'),...rows.map(r=>[r.emp,r.name,r.start,r.end,r.kind,fmtNum(r.days)].join('\t')),
     '','감사합니다.','정나래 드림'].join('\n');
 }
@@ -286,23 +303,27 @@ async function copyRich(html,text){
   catch(e){const d=document.createElement('div');d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px';d.innerHTML=html;document.body.appendChild(d);
     const r=document.createRange();r.selectNodeContents(d);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand('copy');s.removeAllRanges();d.remove();return ok}
 }
+/* e-HR 삭제 확인: 새 건이 들어오거나 저장·비우기를 하면 체크가 풀림 (새로고침해도 풀림) */
+function resetEhr(){$('#ehrDone').checked=false}
+function ehrOk(){if($('#ehrDone').checked)return true;
+  toast('e-HR에서 삭제했는지 확인하고 체크해 주세요');$('#ehrBox').scrollIntoView({block:'center'});$('#ehrDone').focus();return false}
 function hasProblems(){return work.some(r=>Object.values(checks(r)).some(Boolean))}
-$('#copyMail').onclick=async()=>{const m=merged();if(!m.length)return toast('복사할 내용이 없어요');
+$('#copyMail').onclick=async()=>{const m=merged();if(!m.length)return toast('복사할 내용이 없어요');if(!ehrOk())return;
   if(hasProblems()&&!confirm('②에 노란 칸(확인 필요)이 남아 있어요. 그래도 복사할까요?'))return;
   toast(await copyRich(mailHTML(m),mailText(m))?'메일 본문을 복사했어요. 회신 메일에 붙여넣으세요':'복사에 실패했어요')};
 
 /* ---------- 엑셀 행 / 저장 ---------- */
 $('#reqDate').value=today();
 function toRecs(){const req=$('#reqDate').value||today();return merged().map(r=>({id:uid(),...r,req,cancel:1}))}
-$('#copyRows').onclick=async()=>{const rs=toRecs();if(!rs.length)return toast('복사할 내용이 없어요');
+$('#copyRows').onclick=async()=>{const rs=toRecs();if(!rs.length)return toast('복사할 내용이 없어요');if(!ehrOk())return;
   const t=rs.map(r=>[r.emp,r.name,r.start,r.end,r.kind,fmtNum(r.days),r.req,r.cancel].join('\t')).join('\n');
   try{await navigator.clipboard.writeText(t);toast('엑셀 행을 복사했어요. 사번 칸에 붙여넣으세요')}catch(e){toast('복사에 실패했어요')}};
 const recKey=r=>[r.emp,r.start,r.kind,r.req].join('|');
-$('#saveRec').onclick=()=>{const rs=toRecs();if(!rs.length)return toast('저장할 내용이 없어요');
+$('#saveRec').onclick=()=>{const rs=toRecs();if(!rs.length)return toast('저장할 내용이 없어요');if(!ehrOk())return;
   if(hasProblems()&&!confirm('②에 노란 칸(확인 필요)이 남아 있어요. 그래도 저장할까요?'))return;
   const keys=new Set(recs.map(recKey));const dups=rs.filter(r=>keys.has(recKey(r)));
   if(dups.length&&!confirm(`같은 사번·시작일·근태·요청일 기록이 이미 ${dups.length}건 있어요. 중복으로 또 저장할까요?`))return;
-  recs.push(...rs);save(LS_REC,recs);work=[];save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');
+  recs.push(...rs);save(LS_REC,recs);work=[];resetEhr();save(LS_WORK,work);$('#thumbs').innerHTML='';setStatus('');
   $('#month').dataset.want=rs[0].req.slice(0,7);renderAll();toast(`${rs.length}건 보관함에 저장했어요`)};
 
 /* ---------- ④ 보관함 ---------- */
